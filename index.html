@@ -19,45 +19,45 @@
             position: relative;
         }
 
-        /* Fundo Sofisticado na Tela de Login com Elementos Gráficos e Escolares */
+        /* Fundo Sofisticado na Tela de Login com Gráficos e Elementos Escolares */
         body::before {
             content: "";
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
             background: 
-                radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
-                radial-gradient(circle at 85% 80%, rgba(34, 197, 94, 0.08) 0%, transparent 45%),
-                linear-gradient(rgba(9, 13, 22, 0.85), rgba(9, 13, 22, 0.90)),
-                url('https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1920&auto=format&fit=crop');
+                radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(34, 197, 94, 0.10) 0%, transparent 50%),
+                linear-gradient(rgba(9, 13, 22, 0.72), rgba(9, 13, 22, 0.82)),
+                url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?q=80&w=1920&auto=format&fit=crop');
             background-size: cover;
             background-position: center;
             z-index: -1;
         }
 
-        /* Tela de Login Inicial Ampla e Moderna */
+        /* Tela de Login Inicial Ajustada */
         #tela-login {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(9, 13, 22, 0.82);
+            background: rgba(9, 13, 22, 0.70);
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 9999;
-            backdrop-filter: blur(6px);
+            backdrop-filter: blur(5px);
         }
         .box-login {
-            background: linear-gradient(135deg, #0f172a, #131c31);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96));
             border: 2px solid rgba(56, 189, 248, 0.5);
             border-radius: 20px;
-            padding: 40px 45px;
+            padding: 45px 40px;
             width: 480px;
             text-align: center;
-            box-shadow: 0 10px 50px rgba(56, 189, 248, 0.25);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7);
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 22px;
         }
-        .box-login h2 { color: #fff; font-size: 24px; font-weight: 800; }
+        .box-login h2 { color: #fff; font-size: 25px; font-weight: 800; }
         .box-login p { color: #94a3b8; font-size: 14px; margin-top: -10px; }
         
         .grupo-input-senha {
@@ -67,19 +67,19 @@
             width: 100%;
             background: #090d16;
             border: 1px solid rgba(56, 189, 248, 0.4);
-            border-radius: 10px;
-            padding: 14px 45px 14px 18px;
+            border-radius: 12px;
+            padding: 16px 50px 16px 18px; /* Mais altura vertical */
             color: #fff;
-            font-size: 15px;
+            font-size: 16px;
             text-align: center;
             outline: none;
             letter-spacing: 1px;
         }
-        .box-login input:focus { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.3); }
+        .box-login input:focus { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56, 189, 248, 0.35); }
         
         .btn-mostrar-senha {
             position: absolute; right: 15px; background: none; border: none;
-            color: #94a3b8; cursor: pointer; font-size: 16px;
+            color: #94a3b8; cursor: pointer; font-size: 18px;
         }
         .btn-mostrar-senha:hover { color: #38bdf8; }
 
@@ -87,14 +87,14 @@
             background: linear-gradient(135deg, #0284c7, #38bdf8);
             color: #fff;
             border: none;
-            padding: 14px;
-            border-radius: 10px;
+            padding: 15px;
+            border-radius: 12px;
             font-weight: bold;
             font-size: 15px;
             cursor: pointer;
             transition: all 0.2s;
         }
-        .box-login button:hover { opacity: 0.9; box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); }
+        .box-login button:hover { opacity: 0.9; box-shadow: 0 0 20px rgba(56, 189, 248, 0.5); }
         .erro-login { color: #f87171; font-size: 13px; display: none; font-weight: 600; }
         .links-login {
             display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-top: -5px;
@@ -102,7 +102,7 @@
         .links-login a { color: #38bdf8; text-decoration: none; cursor: pointer; }
         .links-login a:hover { text-decoration: underline; }
 
-        /* Estrutura Principal do Painel (Sem transparências confusas na área interna) */
+        /* Estrutura Principal do Painel */
         #app-principal {
             display: none;
             flex-direction: column;
@@ -280,14 +280,14 @@
         }
         table.relatorio tr:hover { background: rgba(56, 189, 248, 0.08); }
 
-        /* Modal Ampliado e Completo com Gráfico de Pizza e PDF por Aluno */
+        /* Modal Ampliado e Completo com Gráfico de Pizza */
         .modal-overlay {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.88); z-index: 1000; justify-content: center; align-items: center;
         }
         .modal-conteudo {
             background: #0f172a; border: 2px solid rgba(56, 189, 248, 0.5); border-radius: 20px;
-            padding: 30px; width: 650px; max-width: 95%; max-height: 92vh; overflow-y: auto;
+            padding: 30px; width: 700px; max-width: 95%; max-height: 94vh; overflow-y: auto;
             box-shadow: 0 0 50px rgba(56, 189, 248, 0.35); display: flex; flex-direction: column; gap: 20px;
         }
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; }
@@ -310,7 +310,7 @@
         .btn-pdf-aluno:hover { background: rgba(56, 189, 248, 0.4); }
 
         .container-grafico-pizza {
-            width: 280px; height: 280px; margin: 0 auto; position: relative;
+            width: 300px; height: 300px; margin: 0 auto; position: relative;
         }
 
         footer {
@@ -428,7 +428,8 @@
                 <button class="btn-fechar-modal" onclick="fecharModal()">✕</button>
             </div>
 
-            <div class="modal-controles">
+            <!-- Div de controles que será ocultada temporariamente durante a geração do PDF -->
+            <div class="modal-controles" id="blocoControlesModal">
                 <div style="display: flex; gap: 10px; align-items: center; font-size: 12px; color: #cbd5e1;">
                     <label>Período:</label>
                     <select id="selectPeriodoDias" onchange="atualizarFiltroDiasAluno()">
@@ -717,8 +718,6 @@
 
         function atualizarFiltroDiasAluno() {
             if (!alunoSelecionadoAtual) return;
-            const diasFiltro = document.getElementById('selectPeriodoDias').value;
-            // Aqui você pode filtrar o cacheDadosGlobais por data se necessário. Por ora reflete o objeto.
             renderizarGraficoETextoAluno(alunoSelecionadoAtual.disciplinas);
         }
 
@@ -797,6 +796,13 @@
         function baixarPDFAluno() {
             const nomeAluno = alunoSelecionadoAtual ? alunoSelecionadoAtual.nome : 'Aluno';
             const elemento = document.getElementById('areaPDFAluno');
+            const blocoControles = document.getElementById('blocoControlesModal');
+            const botaoFechar = elemento.querySelector('.btn-fechar-modal');
+
+            // Oculta temporariamente os controles de interface (botões e select) para sair limpo no PDF
+            blocoControles.style.display = 'none';
+            botaoFechar.style.display = 'none';
+
             const opt = {
                 margin:       10,
                 filename:     `Boletim_${nomeAluno.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
@@ -804,7 +810,12 @@
                 html2canvas:  { scale: 2, useCORS: true },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
-            html2pdf().from(elemento).set(opt).save();
+
+            html2pdf().from(elemento).set(opt).save().then(() => {
+                // Restaura os botões na tela após gerar o PDF
+                blocoControles.style.display = 'flex';
+                botaoFechar.style.display = 'block';
+            });
         }
     </script>
 </body>
