@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>Controle Presença Inteligente - E.E.E.B. Luiz de Camões</title>
+    <!-- Biblioteca Chart.js para gráficos de pizza -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Biblioteca html2pdf para exportar relatórios em PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -61,7 +65,6 @@
         .lista-alunos-topo::-webkit-scrollbar { width: 4px; }
         .lista-alunos-topo::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.5); border-radius: 4px; }
         
-        /* Navegação de Abas */
         .barra-abas {
             display: flex; gap: 10px; margin-top: 15px; flex-shrink: 0; align-items: center; justify-content: space-between;
         }
@@ -153,7 +156,7 @@
         .status-ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
         .status-parcial { background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.2); }
 
-        /* Estilos da Aba de Histórico e Relatórios */
+        /* Filtros e Relatórios */
         .filtro-historico {
             display: flex; gap: 15px; margin-bottom: 15px; align-items: center; background: rgba(19, 28, 49, 0.7);
             padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.2); flex-shrink: 0; justify-content: space-between;
@@ -163,10 +166,10 @@
             padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 14px; outline: none;
         }
         .btn-acao-relatorio {
-            background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.5);
+            background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.5);
             padding: 6px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;
         }
-        .btn-acao-relatorio:hover { background: rgba(56, 189, 248, 0.4); }
+        .btn-acao-relatorio:hover { background: rgba(34, 197, 94, 0.4); }
 
         .tabela-wrapper {
             overflow-y: auto; flex-grow: 1; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
@@ -185,19 +188,23 @@
         }
         table.relatorio tr:hover { background: rgba(56, 189, 248, 0.08); }
 
-        /* Modal / Detalhes do Aluno */
+        /* Modal / Detalhes com Gráfico de Pizza */
         .modal-overlay {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center;
+            background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center;
         }
         .modal-conteudo {
             background: #0f172a; border: 2px solid rgba(56, 189, 248, 0.5); border-radius: 16px;
-            padding: 25px; width: 500px; max-width: 90%; box-shadow: 0 0 40px rgba(56, 189, 248, 0.3);
-            display: flex; flex-direction: column; gap: 15px;
+            padding: 25px; width: 550px; max-width: 95%; box-shadow: 0 0 40px rgba(56, 189, 248, 0.3);
+            display: flex; flex-direction: column; gap: 15px; max-height: 90vh; overflow-y: auto;
         }
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
         .modal-header h3 { color: #38bdf8; font-size: 18px; }
         .btn-fechar-modal { background: none; border: none; color: #f87171; font-size: 18px; font-weight: bold; cursor: pointer; }
+        
+        .container-grafico-pizza {
+            width: 260px; height: 260px; margin: 0 auto; position: relative;
+        }
 
         footer {
             margin-top: 10px; text-align: center; font-size: 12px; color: #64748b;
@@ -225,14 +232,14 @@
 
     <div class="barra-abas">
         <div class="grupo-botoes-abas">
-            <button class="btn-aba ativo" onclick="mudarAba('tempo-real')">⚡ Painel em Tempo Real (Aulas Atuais)</button>
+            <button class="btn-aba ativo" onclick="mudarAba('tempo-real')">⚡ Painel em Tempo Real (Turmas Ativas)</button>
             <button class="btn-aba" onclick="mudarAba('historico')">📊 Relatórios, Histórico & Frequência</button>
         </div>
         <button class="btn-reset" onclick="resetarPainel()">🔄 Resetar Painel</button>
     </div>
 
     <div class="painel-container">
-        <!-- ABA 1: TEMPO REAL (Mostra apenas as últimas chamadas ativas/recentes do dia) -->
+        <!-- ABA 1: TEMPO REAL (Mostra apenas a ÚLTIMA chamada ativa de cada turma) -->
         <div id="aba-tempo-real" class="conteudo-aba ativo">
             <div id="container-aulas">
                 <p style="color: #64748b; text-align: center; margin-top: 60px; font-size: 15px;">Aguardando chamadas ativas das turmas...</p>
@@ -254,13 +261,13 @@
                         <option value="301">Turma 301</option>
                     </select>
                 </div>
-                <button class="btn-acao-relatorio" onclick="enviarRelatorioEmail()">✉️ Enviar Relatório por E-mail</button>
+                <button class="btn-acao-relatorio" onclick="baixarRelatorioPDF()">📥 Baixar Relatório em PDF</button>
             </div>
-            <div class="tabela-wrapper">
+            <div class="tabela-wrapper" id="areaImpressaoPDF">
                 <table class="relatorio">
                     <thead>
                         <tr>
-                            <th>Aluno(a) (Clique para ver detalhes)</th>
+                            <th>Aluno(a) (Clique para ver gráfico de faltas)</th>
                             <th>Aulas Registradas</th>
                             <th>Faltas Totais</th>
                             <th>Frequência Geral (%)</th>
@@ -274,15 +281,19 @@
         </div>
     </div>
 
-    <!-- MODAL DE DETALHES DO ALUNO -->
+    <!-- MODAL DE DETALHES E GRÁFICO DE PIZZA DO ALUNO -->
     <div id="modalAluno" class="modal-overlay">
         <div class="modal-conteudo">
             <div class="modal-header">
-                <h3 id="modalNomeAluno">Detalhes do Aluno</h3>
+                <h3 id="modalNomeAluno">Análise de Faltas</h3>
                 <button class="btn-fechar-modal" onclick="fecharModal()">✕</button>
             </div>
-            <div id="modalCorpoDetalhes" style="font-size: 13px; color: #cbd5e1; display: flex; flex-direction: column; gap: 10px;">
-                <!-- Preenchido dinamicamente -->
+            <div style="text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 5px;">Distribuição de faltas por disciplina (Gráfico de Pizza)</div>
+            <div class="container-grafico-pizza">
+                <canvas id="graficoPizzaAluno"></canvas>
+            </div>
+            <div id="modalTextoDetalhes" style="font-size: 13px; color: #cbd5e1; margin-top: 10px;">
+                <!-- Resumo em texto -->
             </div>
         </div>
     </div>
@@ -305,6 +316,7 @@
         document.getElementById('lista-alunos-participantes').textContent = turmasOficiais["91"].join(" • ");
         const coresNeon = ['#38bdf8', '#4ade80', '#facc15', '#f472b6', '#a78bfa', '#38ef7d'];
         let cacheDadosGlobais = [];
+        let meuGraficoPizza = null;
 
         function mudarAba(abaId) {
             document.querySelectorAll('.btn-aba').forEach(btn => btn.classList.remove('ativo'));
@@ -320,11 +332,9 @@
             }
         }
 
-        // Mapeamento blindado com o dicionário completo de avatares
         function gerarAvatarPadrao(nome) {
             if (!nome) return '';
             const nomeNorm = nome.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
             const mapaAvatares = {
                 "douglas h. franca": "douglas.png",
                 "douglas": "douglas.png",
@@ -354,13 +364,8 @@
                 "valentina vidal": "valentina_vidal.png",
                 "valentina vidal soares": "valentina_vidal.png"
             };
-
-            if (mapaAvatares[nomeNorm]) {
-                return `avatars/${mapaAvatares[nomeNorm]}`;
-            }
-
-            const nomeFormatado = nomeNorm.replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_');
-            return `avatars/${nomeFormatado}.png`;
+            if (mapaAvatares[nomeNorm]) return `avatars/${mapaAvatares[nomeNorm]}`;
+            return `avatars/${nomeNorm.replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_')}.png`;
         }
 
         async function resetarPainel() {
@@ -383,32 +388,35 @@
                     return;
                 }
 
-                // Agrupa por Turma + Disciplina para o Tempo Real (exibindo as aulas recentes/ativas)
-                const blocosMap = {};
+                // REGRA DE SUBSTITUIÇÃO: Mapeia apenas a ÚLTIMA chamada enviada por cada TURMA
+                const ultimaChamadaPorTurma = {};
                 cacheDadosGlobais.forEach(aluno => {
-                    const disciplina = aluno.disciplina || 'Artes';
-                    const turma = aluno.turma || 'Geral';
-                    const chave = `${turma}-${disciplina}`;
-
-                    if (!blocosMap[chave]) {
-                        blocosMap[chave] = {
+                    const turma = String(aluno.turma || 'Geral').trim();
+                    // Como o banco retorna ordenado do mais recente para o antigo (LIMIT 100 DESC), 
+                    // o primeiro que gravarmos na chave será a chamada mais recente daquela turma.
+                    if (!ultimaChamadaPorTurma[turma]) {
+                        ultimaChamadaPorTurma[turma] = {
                             turma: turma,
-                            disciplina: disciplina,
+                            disciplina: aluno.disciplina || 'Artes',
                             professor: aluno.professor || 'Douglas H. França',
                             periodo: aluno.periodo || '2 Períodos',
                             data: aluno.data || new Date().toLocaleDateString('pt-BR'),
                             horario: aluno.horario || new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}),
-                            alunos: []
+                            alunosMap: new Map()
                         };
                     }
-                    blocosMap[chave].alunos.push(aluno);
+                    
+                    const nomeAluno = aluno.nome || '';
+                    if (nomeAluno) {
+                        ultimaChamadaPorTurma[turma].alunosMap.set(nomeAluno, aluno);
+                    }
                 });
 
                 containerAulas.innerHTML = '';
                 let indiceCor = 0;
 
-                Object.keys(blocosMap).forEach(chave => {
-                    const bloco = blocosMap[chave];
+                Object.keys(ultimaChamadaPorTurma).forEach(turmaKey => {
+                    const bloco = ultimaChamadaPorTurma[turmaKey];
                     const corAtual = coresNeon[indiceCor % coresNeon.length];
                     indiceCor++;
 
@@ -423,7 +431,11 @@
                     let totalPresentes = 0;
                     let totalFaltas = 0;
 
-                    bloco.alunos.forEach(alunoObj => {
+                    // Pega a lista oficial de alunos da turma para garantir que exibe todos organizados
+                    const listaOficial = turmasOficiais[bloco.turma] || Array.from(bloco.alunosMap.keys());
+
+                    listaOficial.forEach(nomeAluno => {
+                        const alunoObj = bloco.alunosMap.get(nomeAluno) || { nome: nomeAluno, faltas: [] };
                         const fotoAvatar = gerarAvatarPadrao(alunoObj.nome);
                         const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(alunoObj.nome)}&background=0284c7&color=fff&size=96&bold=true&font-size=0.4`;
                         let badgeHtml = '';
@@ -495,7 +507,7 @@
                 
                 if (nomeOficial) {
                     estatisticas[nomeOficial].chamadas++;
-                    const disc = reg.disciplina || 'Geral';
+                    const disc = reg.disciplina || 'Artes';
                     if (!estatisticas[nomeOficial].disciplinasFaltas[disc]) {
                         estatisticas[nomeOficial].disciplinasFaltas[disc] = { total: 0, faltas: 0 };
                     }
@@ -528,37 +540,71 @@
         }
 
         function abrirDetalhesAluno(nomeAluno, disciplinasObj) {
-            document.getElementById('modalNomeAluno').textContent = `Frequência Detalhada: ${nomeAluno}`;
-            const corpoModal = document.getElementById('modalCorpoDetalhes');
+            document.getElementById('modalNomeAluno').textContent = `Faltas por Disciplina: ${nomeAluno}`;
             
-            let htmlDisciplinas = '<p style="margin-bottom: 10px; color: #38bdf8;">Resumo de faltas por disciplina:</p>';
             const disciplinasChaves = Object.keys(disciplinasObj);
+            const rotulos = [];
+            const valoresFaltas = [];
+            const coresPizza = ['#38bdf8', '#f87171', '#facc15', '#4ade80', '#a78bfa', '#f472b6'];
 
-            if (disciplinasChaves.length === 0) {
-                htmlDisciplinas += '<p style="color: #64748b;">Nenhum registro de chamada para este aluno ainda.</p>';
-            } else {
-                disciplinasChaves.forEach(disc => {
-                    const info = disciplinasObj[disc];
-                    const presencasDisc = info.total - info.faltas;
-                    htmlDisciplinas += `
-                        <div style="background: rgba(15,23,42,0.8); padding: 8px 12px; border-radius: 8px; border-left: 3px solid #38bdf8; margin-bottom: 6px;">
-                            <strong>${disc}</strong>: ${info.total} aulas | <span style="color: #4ade80;">Presenças: ${presencasDisc}</span> | <span style="color: #f87171;">Faltas: ${info.faltas}</span>
-                        </div>
-                    `;
-                });
+            disciplinasChaves.forEach(disc => {
+                rotulos.push(disc);
+                valoresFaltas.push(disciplinasObj[disc].faltas);
+            });
+
+            document.getElementById('modalAluno').style.display = 'flex';
+
+            // Destrói gráfico anterior se existir para evitar sobreposição
+            if (meuGraficoPizza) {
+                meuGraficoPizza.destroy();
             }
 
-            corpoModal.innerHTML = htmlDisciplinas;
-            document.getElementById('modalAluno').style.display = 'flex';
+            const ctx = document.getElementById('graficoPizzaAluno').getContext('2d');
+            
+            if (disciplinasChaves.length === 0 || valoresFaltas.every(v => v === 0)) {
+                document.getElementById('modalTextoDetalhes').innerHTML = '<p style="text-align:center; color:#4ade80; margin-top:15px;">Nenhuma falta registrada para este aluno!</p>';
+                return;
+            }
+
+            document.getElementById('modalTextoDetalhes').innerHTML = '';
+            meuGraficoPizza = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: rotulos,
+                    datasets: [{
+                        data: valoresFaltas,
+                        backgroundColor: coresPizza.slice(0, rotulos.length),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#f1f5f9', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
         }
 
         function fecharModal() {
             document.getElementById('modalAluno').style.display = 'none';
         }
 
-        function enviarRelatorioEmail() {
+        function baixarRelatorioPDF() {
             const turma = document.getElementById('selectTurmaHistorico').value;
-            alert(`Relatório consolidado da Turma ${turma} pronto para exportação e envio por e-mail para a coordenação pedagógica!`);
+            const elemento = document.getElementById('areaImpressaoPDF');
+            const opt = {
+                margin:       10,
+                filename:     `Relatorio_Frequencia_Turma_${turma}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().from(elemento).set(opt).save();
         }
 
         setInterval(sincronizarPresencas, 3000);
