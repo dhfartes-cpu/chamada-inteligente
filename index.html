@@ -60,26 +60,47 @@
         }
         .lista-alunos-topo::-webkit-scrollbar { width: 4px; }
         .lista-alunos-topo::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.5); border-radius: 4px; }
-        .painel-container {
-            background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.3);
-            border-radius: 16px; padding: 20px; margin-top: 15px; flex-grow: 1;
-            display: flex; flex-direction: column; box-shadow: 0 4px 30px rgba(0,0,0,0.5);
-            overflow: hidden; position: relative;
+        
+        /* Navegação de Abas */
+        .barra-abas {
+            display: flex; gap: 10px; margin-top: 15px; flex-shrink: 0; align-items: center; justify-content: space-between;
         }
-        .barra-acoes { display: flex; justify-content: flex-end; margin-bottom: 10px; flex-shrink: 0; }
+        .grupo-botoes-abas { display: flex; gap: 10px; }
+        .btn-aba {
+            background: rgba(15, 23, 42, 0.9); color: #94a3b8;
+            border: 1px solid rgba(56, 189, 248, 0.2); padding: 8px 18px;
+            border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-aba.ativo {
+            background: rgba(56, 189, 248, 0.2); color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.6); box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+        }
         .btn-reset {
             background: rgba(239, 68, 68, 0.15); color: #f87171;
-            border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 14px;
-            border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer;
+            border: 1px solid rgba(239, 68, 68, 0.4); padding: 8px 14px;
+            border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer;
             transition: all 0.2s;
         }
         .btn-reset:hover { background: rgba(239, 68, 68, 0.3); box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+
+        .painel-container {
+            background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 16px; padding: 20px; margin-top: 10px; flex-grow: 1;
+            display: flex; flex-direction: column; box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+            overflow: hidden; position: relative;
+        }
+        
+        .conteudo-aba { display: none; height: 100%; flex-direction: column; overflow: hidden; }
+        .conteudo-aba.ativo { display: flex; }
+
         #container-aulas {
-            overflow-y: auto; max-height: calc(100vh - 210px);
+            overflow-y: auto; max-height: calc(100vh - 250px);
             padding-right: 6px; display: flex; flex-direction: column; gap: 18px;
         }
         #container-aulas::-webkit-scrollbar { width: 6px; }
         #container-aulas::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 4px; }
+        
         .secao-aula {
             background: rgba(19, 28, 49, 0.7); border-radius: 14px; padding: 18px 22px;
             border-left: 6px solid var(--cor-neon, #38bdf8);
@@ -90,10 +111,7 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 12px;
             margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
         }
-        .info-professor-chamada {
-            display: flex; align-items: center; gap: 14px;
-        }
-        /* Foto do Professor Destacada e Maior (72px) */
+        .info-professor-chamada { display: flex; align-items: center; gap: 14px; }
         .info-professor-chamada img {
             width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
             border: 3px solid var(--cor-neon, #38bdf8); background: #1e293b;
@@ -103,9 +121,7 @@
             font-size: 19px; color: var(--cor-neon, #38bdf8);
             font-weight: 800; display: flex; flex-direction: column; gap: 3px;
         }
-        .cabecalho-secao h3 span.sub-prof {
-            font-size: 14px; color: #cbd5e1; font-weight: 600;
-        }
+        .cabecalho-secao h3 span.sub-prof { font-size: 14px; color: #cbd5e1; font-weight: 600; }
         .meta-aula {
             font-size: 13px; color: #cbd5e1; background: rgba(15, 23, 42, 0.9);
             padding: 6px 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); font-weight: 600;
@@ -114,7 +130,6 @@
         .badge-presente { background: rgba(34, 197, 94, 0.25); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.5); padding: 4px 12px; border-radius: 20px; }
         .badge-falta { background: rgba(239, 68, 68, 0.25); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.5); padding: 4px 12px; border-radius: 20px; }
         
-        /* Cards Maiores e Destacados para Apresentação */
         .grid-cards {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 15px;
         }
@@ -124,16 +139,10 @@
             padding: 14px 10px; text-align: center; display: flex;
             flex-direction: column; align-items: center; justify-content: center;
             box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-            transition: transform 0.2s;
-        }
-        .card-aluno:hover {
-            border-color: rgba(56, 189, 248, 0.4);
-            transform: translateY(-2px);
         }
         .card-aluno img {
             width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
             border: 2.5px solid var(--cor-neon, #38bdf8); margin-bottom: 8px; background: #1e293b;
-            box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
         }
         .card-aluno h4 {
             font-size: 14px; margin-bottom: 4px; color: #fff; width: 100%;
@@ -143,8 +152,35 @@
         .status-badge { font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: bold; width: 100%; }
         .status-ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
         .status-parcial { background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.2); }
+
+        /* Estilos da Aba de Histórico e Relatórios */
+        .filtro-historico {
+            display: flex; gap: 15px; margin-bottom: 15px; align-items: center; background: rgba(19, 28, 49, 0.7);
+            padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.2); flex-shrink: 0;
+        }
+        .filtro-historico select {
+            background: #0f172a; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 14px; outline: none;
+        }
+        .tabela-wrapper {
+            overflow-y: auto; flex-grow: 1; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .tabela-wrapper::-webkit-scrollbar { width: 6px; }
+        .tabela-wrapper::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 4px; }
+        table.relatorio {
+            width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;
+        }
+        table.relatorio th {
+            background: #131c31; color: #38bdf8; padding: 12px 15px; position: sticky; top: 0; z-index: 2;
+            border-bottom: 2px solid rgba(56, 189, 248, 0.4);
+        }
+        table.relatorio td {
+            padding: 10px 15px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #cbd5e1;
+        }
+        table.relatorio tr:hover { background: rgba(56, 189, 248, 0.05); }
+
         footer {
-            margin-top: 12px; text-align: center; font-size: 12px; color: #64748b;
+            margin-top: 10px; text-align: center; font-size: 12px; color: #64748b;
             flex-shrink: 0; letter-spacing: 0.5px; font-weight: 500;
         }
     </style>
@@ -166,66 +202,91 @@
             </div>
         </div>
     </header>
-    <div class="painel-container">
-        <div class="barra-acoes">
-            <button class="btn-reset" onclick="resetarPainel()">🔄 Resetar Painel</button>
+
+    <div class="barra-abas">
+        <div class="grupo-botoes-abas">
+            <button class="btn-aba ativo" onclick="mudarAba('tempo-real')">⚡ Painel em Tempo Real</button>
+            <button class="btn-aba" onclick="mudarAba('historico')">📊 Relatórios e Histórico</button>
         </div>
-        <div id="container-aulas">
-            <p style="color: #64748b; text-align: center; margin-top: 60px; font-size: 15px;">Aguardando chamadas das turmas...</p>
+        <button class="btn-reset" onclick="resetarPainel()">🔄 Resetar Painel</button>
+    </div>
+
+    <div class="painel-container">
+        <!-- ABA 1: TEMPO REAL -->
+        <div id="aba-tempo-real" class="conteudo-aba ativo">
+            <div id="container-aulas">
+                <p style="color: #64748b; text-align: center; margin-top: 60px; font-size: 15px;">Aguardando chamadas das turmas...</p>
+            </div>
+        </div>
+
+        <!-- ABA 2: HISTÓRICO E RELATÓRIOS -->
+        <div id="aba-historico" class="conteudo-aba">
+            <div class="filtro-historico">
+                <label style="color: #fff; font-weight: bold;">Selecione a Turma:</label>
+                <select id="selectTurmaHistorico" onchange="renderizarRelatorio()">
+                    <option value="61">Turma 61</option>
+                    <option value="71">Turma 71</option>
+                    <option value="81">Turma 81</option>
+                    <option value="91" selected>Turma 91</option>
+                    <option value="101">Turma 101</option>
+                    <option value="201">Turma 201</option>
+                    <option value="301">Turma 301</option>
+                </select>
+            </div>
+            <div class="tabela-wrapper">
+                <table class="relatorio">
+                    <thead>
+                        <tr>
+                            <th>Aluno(a)</th>
+                            <th>Total de Chamadas Registradas</th>
+                            <th>Faltas Computadas</th>
+                            <th>Frequência (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-relatorio-corpo">
+                        <tr><td colspan="4" style="text-align: center; color: #64748b;">Carregando dados históricos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
+
     <footer>
         Governo do Estado do Rio Grande do Sul — SEDUC / 28ª CRE
     </footer>
+
     <script>
-        const alunosDaEletiva = [
-            "Gabriel do Prado", "Henrique Cardoso", "Isabelle Correa", "João Pedro Americo",
-            "Leonardo de Souza", "Lucas Antonio", "Luiza Trindade", "Maria Eduarda", 
-            "Mariana Cavalheiro", "Rafaela Gabrielly", "Sérgio Manoel", "Valentina Vidal",
-        ];
-        document.getElementById('lista-alunos-participantes').textContent = alunosDaEletiva.join(" • ");
+        const turmasOficiais = {
+            "61": ["Abigail Vandervoort de Cristo Palmeira", "Ana Clara Oliveira da Silva", "Ana Luiza Machado", "Andriel Alves Aguiar", "Angelo Massimo Luz Nardini", "Anita Valerio Roatti", "Bernardo de Souza Vigil", "Bianca Santos de Andrade Alves", "Bruno Lopes Assunção", "Camila Sophia Guzman Olivo", "Davi Flores Rodrigues", "Elena Araujo dos Santos", "Fernando Silveira Lemos", "Heitor Becker Souto", "Isabelly Zangalli de Sá", "Joao William do Amaral Torres", "Lucas Marquez Candeia", "Maria Clara Duczinski Goncalves", "Nicolas Ferreira Nunes", "Otavio Ribeiro de Araujo", "Pedro Cardillo Marques", "Pedro Henrique dos Santos Silveira", "Rafaella Pires da Silva", "Sophia da Silva Taborda", "Thalita Bello Bianchi", "Valentina Falcao de Sousa", "Victor Hugo Luz Nardini", "Vitor Henrique da Silva Taborda"],
+            "71": ["Anthony Felipe de Castro Guedes", "Ashley Maeski Pires", "Ayla Vitoria Duczinski Goncalves", "Diogo Lacerda Correa", "Eduarda Selli Lazzari", "Eduardo Dias da Silva", "Emilly Luiza Lopes dos Santos", "Felippe Marques Pereira", "Guilherme Trindade Fraga", "Isabella da Silva Moreira", "Julio e Silva Pereira", "Lavinia Dionizio Rodrigues", "Lucas Silveira Bittencourt", "Manuella Lapinski Mello", "Matheus Winter Aires", "Melissa de Oliveira de Azevedo", "Miguel da Silva Arruda", "Otavio Batista Deitos", "Pyetra Raupp de Oliveira", "Rafael da Silva Dias", "Ricelly Rossi Rossetti", "Saymon Schosller Garcia", "Vinicius Moura Silveira da Silva", "Vitor dos Santos Tomasi", "Yago da Silva Cavalheiro"],
+            "81": ["Alehandro de Souza Schwanz", "Alicia Porto de Borba", "Beatriz Machado de Fraga", "Camille Belo de Oliveira", "Fernando Duarte Pereira Junior", "Gabriel Ribeiro Flores", "Gustavo Pasqualeto de Borba", "Henry Alexandre Bressane de Oliveira", "Henrique Dias de Freitas", "Joao Lucca Almeida Paim", "Joao Miguel de Souza Escudeiro", "Joao Pedro da Silva Cardoso", "Maria Sophia Alves Dias", "Mariana Cunha Padilha", "Micael Vinicius de Oliveira Avelino", "Miguel Alyson dos Santos Ortiz", "Miguel Souza Menezes", "Milena dos Santos Rodrigues", "Nikolas Gabriel Silva da Rosa", "Saimon de Lima Lentz", "Sarah Maria Vieira Kampf", "Sofia dos Santos Campos", "Sofia Teresa do Amaral Torres", "Vitor Gabriel Siqueira Damaceno", "Yuri Godinho Garrafiel"],
+            "91": ["Agata Goncalves Dias dos Santos", "Alice Da Silva Vaz", "Arthur Becker Souto", "Cynara Mirella Porto Ramos", "Gabriel do Prado Jorge", "Henrique Cardoso Lessa", "Isabelle Correa dos Santos", "Isabelle Krystine Almeida Gonçalves", "Izadora Pinto do Prado", "João Pedro Americo Cruz da Silva", "Leonardo de Souza Vigil", "Livia Fernandes Araujo", "Lucas Antonio Soares Bulsing", "Lucas Vargas Kittelmann", "Luiza Natally Ramos", "Luiza Trindade Fraga", "Maria Eduarda Kaminski Lenz", "Mariana Cavalheiro Araujo", "Nicollas Sheffer da Chagas", "Rafaela Gabrielly Cordeiro da Silva", "Sérgio Manoel Espindola da Rosa", "Sofia Balbinot Zanchin.", "Valentina Vidal Soares", "Vitória de Vargas Paiva de Oliveira", "Yuri Kaminski Leopold"],
+            "101": ["Alice Gonçalves Dias dos Santos", "Amanda da Mota Campos", "Andreo da Silva Roque", "Brayan Ferreira dos Santos Fraga", "Eduarda Ferreira Oliveira", "Felipe Amorim Bitencourt", "Leonardo dos Santos Fernandes Voltz", "Marcelo Antonio Thielen Archanjo do Nascimento", "Pedro Felipe de Oliveira Avelino"],
+            "201": ["Ariel Monteiro de Souza", "Camile Elias de Brito", "Camili Cruz Benites", "Franciely Araujo Machado", "Gabriel Waiss Krziminski", "Maria Carolynna de Souza Vigil", "Nicoli Rossa Dias", "Rayan de Souza"],
+            "301": ["Ana Luiza Amorim Bitencourt", "Eduarda Machado D'Ávila", "Evellyn dos Santos Tomasi", "Gabriely Pinto do Prado", "Ian Kaminski Leopoldo", "Isabele Acosta de Moura", "Kassiano Augusto Fialho Farias", "Maria Eduarda Ramos Gomes", "Nicolle Vieira Nunes", "Vitoria Fermiano do Nascimento"]
+        };
 
+        document.getElementById('lista-alunos-participantes').textContent = turmasOficiais["91"].join(" • ");
         const coresNeon = ['#38bdf8', '#4ade80', '#facc15', '#f472b6', '#a78bfa', '#38ef7d'];
+        let cacheDadosGlobais = [];
 
-        // Função de mapeamento blindada e limpa para os avatares na raiz
+        function mudarAba(abaId) {
+            document.querySelectorAll('.btn-aba').forEach(btn => btn.classList.remove('ativo'));
+            document.querySelectorAll('.conteudo-aba').forEach(aba => aba.classList.remove('ativo'));
+
+            if (abaId === 'tempo-real') {
+                document.querySelectorAll('.btn-aba')[0].classList.add('ativo');
+                document.getElementById('aba-tempo-real').classList.add('ativo');
+            } else {
+                document.querySelectorAll('.btn-aba')[1].classList.add('ativo');
+                document.getElementById('aba-historico').classList.add('ativo');
+                renderizarRelatorio();
+            }
+        }
+
         function gerarAvatarPadrao(nome) {
             if (!nome) return '';
-            const nomeNorm = nome.trim().toLowerCase()
-                .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-            const mapaAvatares = {
-                "douglas h. franca": "douglas.png",
-                "douglas": "douglas.png",
-                "gabriel do prado": "gabriel_do_prado.png",
-                "gabriel do prado jorge": "gabriel_do_prado.png",
-                "henrique cardoso": "henrique_cardoso_lessa.png",
-                "henrique cardoso lessa": "henrique_cardoso_lessa.png",
-                "isabelle correa": "isabelle_correa.png",
-                "isabelle correa dos santos": "isabelle_correa.png",
-                "joao pedro americo": "joao_pedro_americo.png",
-                "joao pedro americo cruz da silva": "joao_pedro_americo.png",
-                "leonardo de souza": "leonardo_de_souza.png",
-                "leonardo de souza vigil": "leonardo_de_souza.png",
-                "lucas antonio": "lucas_antonio.png",
-                "lucas antonio soares bulsing": "lucas_antonio.png",
-                "luiza trindade": "luiza_trindade.png",
-                "luiza trindade fraga": "luiza_trindade.png",
-                "maria eduarda": "maria_eduarda.png",
-                "maria eduarda kaminski lenz": "maria_eduarda.png",
-                "mariana cavalheiro": "mariana_cavalheiro.png",
-                "mariana cavalheiro araujo": "mariana_cavalheiro.png",
-                "rafaela gabrielly": "rafaela_gabrielly.png",
-                "rafaela gabrielly cordeiro da silva": "rafaela_gabrielly.png",
-                "sergio manoel": "sergio_manoel.png",
-                "sergio manoel espindola da rosa": "sergio_manoel.png",
-                "valentina vidal": "valentina_vidal.png",
-                "valentina vidal soares": "valentina_vidal.png"
-            };
-
-            if (mapaAvatares[nomeNorm]) {
-                return `avatars/${mapaAvatares[nomeNorm]}`;
-            }
-
+            const nomeNorm = nome.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
             const nomeFormatado = nomeNorm.replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_');
             return `avatars/${nomeFormatado}.png`;
         }
@@ -241,50 +302,17 @@
             try {
                 const resposta = await fetch('/api/presenca');
                 let dados = await resposta.json();
+                cacheDadosGlobais = dados || [];
                 
                 const containerAulas = document.getElementById('container-aulas');
 
-                if (!dados || dados.length === 0) {
+                if (!cacheDadosGlobais || cacheDadosGlobais.length === 0) {
                     containerAulas.innerHTML = '<p style="color: #64748b; text-align: center; margin-top: 60px; font-size: 15px;">Nenhuma chamada registrada no momento.</p>';
                     return;
                 }
 
-                const mapConsolidado = new Map();
-                
-                dados.forEach(aluno => {
-                    if (!aluno.nome) return;
-                    const nomeNormalizado = aluno.nome.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-                    const chaveUnica = `${aluno.turma || 'Geral'}-${nomeNormalizado}`;
-
-                    let faltasItem = [];
-                    if (aluno.faltas) {
-                        if (Array.isArray(aluno.faltas)) {
-                            faltasItem = aluno.faltas.flatMap(v => String(v).split('')).map(Number);
-                        } else {
-                            const digitos = String(aluno.faltas).match(/\d/g);
-                            if (digitos) faltasItem = digitos.map(Number);
-                        }
-                    } else if (aluno.periodo && aluno.periodo.includes("Falta")) {
-                        const digitos = String(aluno.periodo).match(/\d/g);
-                        if (digitos) faltasItem = digitos.map(Number);
-                    } else if (aluno.status === "FALTA") {
-                        faltasItem = [1];
-                    }
-
-                    if (mapConsolidado.has(chaveUnica)) {
-                        const regExistente = mapConsolidado.get(chaveUnica);
-                        const combinadas = [...new Set([...regExistente.faltas, ...faltasItem])];
-                        regExistente.faltas = combinadas;
-                    } else {
-                        aluno.faltas = [...new Set(faltasItem)];
-                        mapConsolidado.set(chaveUnica, aluno);
-                    }
-                });
-
-                dados = Array.from(mapConsolidado.values());
-
                 const blocosMap = {};
-                dados.forEach(aluno => {
+                cacheDadosGlobais.forEach(aluno => {
                     const disciplina = aluno.disciplina || 'Artes';
                     const turma = aluno.turma || 'Geral';
                     const chave = `${turma}-${disciplina}`;
@@ -294,8 +322,8 @@
                             turma: turma,
                             disciplina: disciplina,
                             professor: aluno.professor || 'Douglas H. França',
-                            periodo: aluno.periodo || '2 Períodos',
-                            data: aluno.data || '',
+                            periodo: aluno.periodo || '1 Período',
+                            data: aluno.data || 'Hoje',
                             horario: aluno.horario || '',
                             alunos: []
                         };
@@ -311,7 +339,6 @@
                     const corAtual = coresNeon[indiceCor % coresNeon.length];
                     indiceCor++;
 
-                    const listaCompletaTurma = buscarListaTurmaWeb(bloco.turma, bloco.alunos);
                     const fotoProfessor = gerarAvatarPadrao(bloco.professor);
                     const fallbackProfessor = `https://ui-avatars.com/api/?name=${encodeURIComponent(bloco.professor)}&background=0284c7&color=fff&size=96&bold=true&font-size=0.4`;
 
@@ -323,7 +350,7 @@
                     let totalPresentes = 0;
                     let totalFaltas = 0;
 
-                    listaCompletaTurma.forEach(alunoObj => {
+                    bloco.alunos.forEach(alunoObj => {
                         const fotoAvatar = gerarAvatarPadrao(alunoObj.nome);
                         const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(alunoObj.nome)}&background=0284c7&color=fff&size=96&bold=true&font-size=0.4`;
                         let badgeHtml = '';
@@ -358,10 +385,10 @@
                             </div>
                             <div class="badges-status">
                                 <span class="badge-presente">✅ ${totalPresentes} Presentes</span>
-                                <span class="badge-falta">❌ ${totalFaltas} Alunos com Falta</span>
+                                <span class="badge-falta">❌ ${totalFaltas} Faltas</span>
                             </div>
                             <div class="meta-aula">
-                                📅 ${bloco.data} &nbsp;|&nbsp; 🕒 ${bloco.horario} &nbsp;|&nbsp; ⏱️ ${bloco.periodo}
+                                📅 ${bloco.data} &nbsp;|&nbsp; ⏱️ ${bloco.periodo}
                             </div>
                         </div>
                         <div class="grid-cards">
@@ -377,37 +404,70 @@
             }
         }
 
-        function buscarListaTurmaWeb(turma, alunosEnviados) {
-            const turmasOficiais = {
-                "61": ["Abigail Vandervoort de Cristo Palmeira", "Ana Clara Oliveira da Silva", "Ana Luiza Machado", "Andriel Alves Aguiar", "Angelo Massimo Luz Nardini", "Anita Valerio Roatti", "Bernardo de Souza Vigil", "Bianca Santos de Andrade Alves", "Bruno Lopes Assunção", "Camila Sophia Guzman Olivo", "Davi Flores Rodrigues", "Elena Araujo dos Santos", "Fernando Silveira Lemos", "Heitor Becker Souto", "Isabelly Zangalli de Sá", "Joao William do Amaral Torres", "Lucas Marquez Candeia", "Maria Clara Duczinski Goncalves", "Nicolas Ferreira Nunes", "Otavio Ribeiro de Araujo", "Pedro Cardillo Marques", "Pedro Henrique dos Santos Silveira", "Rafaella Pires da Silva", "Sophia da Silva Taborda", "Thalita Bello Bianchi", "Valentina Falcao de Sousa", "Victor Hugo Luz Nardini", "Vitor Henrique da Silva Taborda"],
-                "71": ["Anthony Felipe de Castro Guedes", "Ashley Maeski Pires", "Ayla Vitoria Duczinski Goncalves", "Diogo Lacerda Correa", "Eduarda Selli Lazzari", "Eduardo Dias da Silva", "Emilly Luiza Lopes dos Santos", "Felippe Marques Pereira", "Guilherme Trindade Fraga", "Isabella da Silva Moreira", "Julio e Silva Pereira", "Lavinia Dionizio Rodrigues", "Lucas Silveira Bittencourt", "Manuella Lapinski Mello", "Matheus Winter Aires", "Melissa de Oliveira de Azevedo", "Miguel da Silva Arruda", "Otavio Batista Deitos", "Pyetra Raupp de Oliveira", "Rafael da Silva Dias", "Ricelly Rossi Rossetti", "Saymon Schosller Garcia", "Vinicius Moura Silveira da Silva", "Vitor dos Santos Tomasi", "Yago da Silva Cavalheiro"],
-                "81": ["Alehandro de Souza Schwanz", "Alicia Porto de Borba", "Beatriz Machado de Fraga", "Camille Belo de Oliveira", "Fernando Duarte Pereira Junior", "Gabriel Ribeiro Flores", "Gustavo Pasqualeto de Borba", "Henry Alexandre Bressane de Oliveira", "Henrique Dias de Freitas", "Joao Lucca Almeida Paim", "Joao Miguel de Souza Escudeiro", "Joao Pedro da Silva Cardoso", "Maria Sophia Alves Dias", "Mariana Cunha Padilha", "Micael Vinicius de Oliveira Avelino", "Miguel Alyson dos Santos Ortiz", "Miguel Souza Menezes", "Milena dos Santos Rodrigues", "Nikolas Gabriel Silva da Rosa", "Saimon de Lima Lentz", "Sarah Maria Vieira Kampf", "Sofia dos Santos Campos", "Sofia Teresa do Amaral Torres", "Vitor Gabriel Siqueira Damaceno", "Yuri Godinho Garrafiel"],
-                "91": ["Agata Goncalves Dias dos Santos", "Alice Da Silva Vaz", "Arthur Becker Souto", "Cynara Mirella Porto Ramos", "Gabriel do Prado Jorge", "Henrique Cardoso Lessa", "Isabelle Correa dos Santos", "Isabelle Krystine Almeida Gonçalves", "Izadora Pinto do Prado", "João Pedro Americo Cruz da Silva", "Leonardo de Souza Vigil", "Livia Fernandes Araujo", "Lucas Antonio Soares Bulsing", "Lucas Vargas Kittelmann", "Luiza Natally Ramos", "Luiza Trindade Fraga", "Maria Eduarda Kaminski Lenz", "Mariana Cavalheiro Araujo", "Nicollas Sheffer da Chagas", "Rafaela Gabrielly Cordeiro da Silva", "Sérgio Manoel Espindola da Rosa", "Sofia Balbinot Zanchin.", "NOME_DO_ALUNO_23", "Valentina Vidal Soares", "Vitória de Vargas Paiva de Oliveira", "Yuri Kaminski Leopold"],
-                "101": ["Alice Gonçalves Dias dos Santos", "Amanda da Mota Campos", "Andreo da Silva Roque", "Brayan Ferreira dos Santos Fraga", "Eduarda Ferreira Oliveira", "Felipe Amorim Bitencourt", "Leonardo dos Santos Fernandes Voltz", "Marcelo Antonio Thielen Archanjo do Nascimento", "Pedro Felipe de Oliveira Avelino"],
-                "201": ["Ariel Monteiro de Souza", "Camile Elias de Brito", "Camili Cruz Benites", "Franciely Araujo Machado", "Gabriel Waiss Krziminski", "Maria Carolynna de Souza Vigil", "Nicoli Rossa Dias", "Rayan de Souza"],
-                "301": ["Ana Luiza Amorim Bitencourt", "Eduarda Machado D'Ávila", "Evellyn dos Santos Tomasi", "Gabriely Pinto do Prado", "Ian Kaminski Leopoldo", "Isabele Acosta de Moura", "Kassiano Augusto Fialho Farias", "Maria Eduarda Ramos Gomes", "Nicolle Vieira Nunes", "Vitoria Fermiano do Nascimento"]
-            };
+        function renderizarRelatorio() {
+            const turmaSelecionada = document.getElementById('selectTurmaHistorico').value;
+            const corpoTabela = document.getElementById('tabela-relatorio-corpo');
+            const listaAlunosTurma = turmasOficiais[turmaSelecionada] || [];
 
-            const nomesLista = turmasOficiais[turma] || alunosEnviados.map(a => a.nome);
-            const mapaEnviados = new Map();
-            
-            alunosEnviados.forEach(a => {
-                if (a.nome) {
-                    const nomeChave = a.nome.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-                    mapaEnviados.set(nomeChave, a.faltas || []);
+            // Filtra os registros do banco correspondentes à turma selecionada
+            const registrosTurma = cacheDadosGlobais.filter(item => String(item.turma) === String(turmaSelecionada));
+
+            // Conta quantas vezes cada aluno apareceu nas chamadas e quantas faltas teve
+            const estatisticas = {};
+            listaAlunosTurma.forEach(nome => {
+                estatisticas[nome] = { totalChamadas: 0, totalFaltas: 0 };
+            });
+
+            registrosTurma.forEach(reg => {
+                const nomeNormReg = reg.nome ? reg.nome.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : "";
+                
+                // Acha o nome oficial correspondente
+                const nomeOficial = listaAlunosTurma.find(n => n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === nomeNormReg);
+                
+                if (nomeOficial) {
+                    estatisticas[nomeOficial].totalChamadas++;
+                    if (reg.faltas && reg.faltas.length > 0) {
+                        estatisticas[nomeOficial].totalFaltas++;
+                    }
                 }
             });
 
-            return nomesLista.map(nome => {
-                const nomeChave = nome.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-                return {
-                    nome: nome,
-                    faltas: mapaEnviados.get(nomeChave) || []
-                };
+            if (listaAlunosTurma.length === 0) {
+                corpoTabela.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #64748b;">Nenhum aluno cadastrado para esta turma.</td></tr>`;
+                return;
+            }
+
+            let htmlLinhas = '';
+            listaAlunosTurma.forEach(nome => {
+                const stats = estatisticas[nome];
+                const totalChamadas = stats.totalChamadas;
+                const totalFaltas = stats.totalFaltas;
+                const presencas = totalChamadas - totalFaltas;
+                
+                let frequenciaPercent = 100;
+                if (totalChamadas > 0) {
+                    frequenciaPercent = Math.max(0, Math.round((presencas / totalChamadas) * 100));
+                } else {
+                    frequenciaPercent = 0; // Sem chamadas registradas ainda
+                }
+
+                let corFrequencia = '#4ade80'; // Verde
+                if (frequenciaPercent < 75 && totalChamadas > 0) corFrequencia = '#f87171'; // Vermelho risco
+
+                htmlLinhas += `
+                    <tr>
+                        <td style="font-weight: 600; color: #fff;">${nome}</td>
+                        <td>${totalChamadas}</td>
+                        <td style="color: ${totalFaltas > 0 ? '#f87171' : '#cbd5e1'};">${totalFaltas}</td>
+                        <td><strong style="color: ${corFrequencia};">${totalChamadas > 0 ? frequenciaPercent + '%' : 'Sem registros'}</strong></td>
+                    </tr>
+                `;
             });
+
+            corpoTabela.innerHTML = htmlLinhas;
         }
 
-        setInterval(sincronizarPresencas, 2000);
+        setInterval(sincronizarPresencas, 3000);
         sincronizarPresencas();
     </script>
 </body>
