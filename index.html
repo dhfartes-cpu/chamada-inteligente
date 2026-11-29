@@ -652,8 +652,7 @@
                     return;
                 }
 
-                // CORREÇÃO DEFINITIVA DA LÓGICA DE TURMA:
-                // 1. Agrupamos todos os envios por Turma para achar QUAL É O ENVIO MAIS RECENTE daquela turma.
+                // LÓGICA DEFINITIVA POR TURMA (O ÚLTIMO ENVIO DE CADA TURMA SOBRESCREVE QUALQUER ANTERIOR)
                 const mapTurmaUltimaChamada = {};
 
                 cacheDadosGlobais.forEach(item => {
@@ -662,8 +661,10 @@
 
                     const ts = Number(item.timestamp || 0);
 
+                    // Se esta chamada é mais recente ou igual para esta turma, atualiza a referência do lote
                     if (!mapTurmaUltimaChamada[turma] || ts >= mapTurmaUltimaChamada[turma].timestamp) {
-                        // Trata o horário para ficar travado exatamente no momento do envio do app
+                        
+                        // Captura rígida do horário congelado no envio do app (sem rodar ao vivo)
                         let horaExata = item.horario;
                         if (!horaExata && item.data && item.data.includes(' ')) {
                             horaExata = item.data.split(' ')[1];
@@ -680,20 +681,19 @@
                             disciplina: item.disciplina || 'Geral',
                             periodo: item.periodo || '2 Períodos',
                             data: dataExata,
-                            horario: horaExata, // HORÁRIO TRAVADO DO ENVIO
+                            horario: horaExata, // Horário travado no envio
                             timestamp: ts,
                             registrosAlunos: []
                         };
                     }
                 });
 
-                // 2. Agora pegamos todos os registros que pertencem EXATAMENTE ao lote mais recente daquela turma
+                // Associa todos os registros de alunos que pertencem exatamente ao carimbo de tempo mais recente de cada turma
                 cacheDadosGlobais.forEach(item => {
                     const turma = String(item.turma || '').trim();
                     const alvo = mapTurmaUltimaChamada[turma];
                     const ts = Number(item.timestamp || 0);
 
-                    // Se o item pertencer ao exato mesmo timestamp do último envio da turma, ele entra na lista
                     if (alvo && ts === alvo.timestamp) {
                         alvo.registrosAlunos.push(item);
                     }
@@ -702,7 +702,7 @@
                 containerAulas.innerHTML = '';
                 let indiceCor = 0;
 
-                // Ordena as turmas fixas (61, 71, 81, 91, 101, 201, 301) para exibição limpa
+                // Ordena as turmas fixas da escola para exibição consistente
                 const turmasAtivasKeys = Object.keys(mapTurmaUltimaChamada).sort();
 
                 turmasAtivasKeys.forEach(turmaKey => {
@@ -721,7 +721,6 @@
                     let totalPresentes = 0;
                     let totalFaltas = 0;
 
-                    // Mapeia os dados dos alunos vindos deste lote específico
                     const mapaAlunosLote = new Map();
                     bloco.registrosAlunos.forEach(reg => {
                         const nomeAl = String(reg.nome || '').trim();
@@ -945,7 +944,7 @@
                 const tds = tr.querySelectorAll('td');
                 tds.forEach(td => {
                     td.style.color = '#0f172a';
-                    td.style.borderBottom = '1px solid #cbd5e1';
+                    tds.style.borderBottom = '1px solid #cbd5e1';
                 });
             });
 
