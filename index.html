@@ -167,12 +167,24 @@
 
         const coresNeon = ['#38bdf8', '#4ade80', '#facc15', '#f472b6', '#a78bfa', '#38ef7d'];
 
-        function gerarAvatarPadrao(nome) {
+       function gerarAvatarPadrao(nome) {
             if (!nome) return '';
-            const nomeFormatado = nome.trim().toLowerCase()
+            
+            // Tratamento especial para o seu nome
+            const nomeLower = nome.trim().toLowerCase();
+            if (nomeLower.includes('douglas')) {
+                return 'avatars/douglas.png';
+            }
+
+            // Pega apenas os dois primeiros nomes do aluno para bater com os seus arquivos curtos (ex: gabriel_do_prado)
+            const partes = nome.trim().split(/\s+/);
+            const nomeCurto = partes.slice(0, 2).join(' ');
+
+            const nomeFormatado = nomeCurto.toLowerCase()
                 .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
                 .replace(/[^a-z0-9_]/g, '_')
                 .replace(/_+/g, '_');
+                
             return `avatars/${nomeFormatado}.png`;
         }
 
