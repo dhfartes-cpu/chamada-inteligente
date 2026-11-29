@@ -652,18 +652,31 @@
                     return;
                 }
 
-                // REGRA BLINDADA: APENAS 1 CARD POR TURMA (Substituição imediata ao mudar de disciplina)
+                // REGRA CORRIGIDA E RIGOROSA DE ÚNICO CARD POR TURMA:
+                // Varre os registros e guarda exclusivamente A CHAMADA MAIS RECENTE de cada turma.
+                // Se a mesma turma receber novos dados de outro professor ou de outra matéria, 
+                // o registro anterior daquela turma é totalmente substituído na hora.
                 const ultimaChamadaPorTurma = {};
                 
                 cacheDadosGlobais.forEach(aluno => {
                     const turma = String(aluno.turma || 'Geral').trim();
-                    const disciplinaAtual = String(aluno.disciplina || 'Artes').trim();
                     const timestampRegistro = Number(aluno.timestamp || 0);
 
+                    // Verifica se esta chamada é mais nova que a última guardada para ESTA TURMA
                     if (!ultimaChamadaPorTurma[turma] || timestampRegistro >= ultimaChamadaPorTurma[turma].timestampMax) {
                         
-                        const horarioFixo = aluno.horario || (aluno.data && aluno.data.includes(' ') ? aluno.data.split(' ')[1] : new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}));
+                        // Captura e TRAVA o horário exato do envio (sem relógio ao vivo)
+                        let horarioFixo = aluno.horario;
+                        if (!horarioFixo && aluno.data && aluno.data.includes(' ')) {
+                            horarioFixo = aluno.data.split(' ')[1];
+                        }
+                        if (!horarioFixo) {
+                            const d = timestampRegistro > 0 ? new Date(timestampRegistro) : new Date();
+                            horarioFixo = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                        }
+
                         const dataFixa = aluno.data ? aluno.data.split(' ')[0] : new Date().toLocaleDateString('pt-BR');
+                        const disciplinaAtual = String(aluno.disciplina || 'Artes').trim();
 
                         ultimaChamadaPorTurma[turma] = {
                             turma: turma,
@@ -676,12 +689,19 @@
                             alunosMap: new Map()
                         };
                     }
+                });
 
-                    // Preenche os alunos se pertencerem à chamada mais recente daquela turma
-                    if (ultimaChamadaPorTurma[turma].disciplina === disciplinaAtual) {
+                // Segunda passada: preenche os alunos correspondentes estritamente à chamada mais recente de cada turma
+                cacheDadosGlobais.forEach(aluno => {
+                    const turma = String(aluno.turma || 'Geral').trim();
+                    const blocoTurma = ultimaChamadaPorTurma[turma];
+                    const timestampRegistro = Number(aluno.timestamp || 0);
+
+                    // Só insere no mapa do card se pertencer ao lote de envio mais recente daquela turma
+                    if (blocoTurma && timestampRegistro === blocoTurma.timestampMax) {
                         const nomeAluno = String(aluno.nome || '').trim();
                         if (nomeAluno) {
-                            ultimaChamadaPorTurma[turma].alunosMap.set(nomeAluno, aluno);
+                            blocoTurma.alunosMap.set(nomeAluno, aluno);
                         }
                     }
                 });
@@ -689,7 +709,10 @@
                 containerAulas.innerHTML = '';
                 let indiceCor = 0;
 
-                Object.keys(ultimaChamadaPorTurma).forEach(turmaKey => {
+                // Ordena as turmas fixas da escola para exibição limpa (61, 71, 81, 91, 101, 201, 301)
+                const turmasOrdenadas = Object.keys(ultimaChamadaPorTurma).sort();
+
+                turmasOrdenadas.forEach(turmaKey => {
                     const bloco = ultimaChamadaPorTurma[turmaKey];
                     const corAtual = coresNeon[indiceCor % coresNeon.length];
                     indiceCor++;
