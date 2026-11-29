@@ -169,33 +169,48 @@
 
       function gerarAvatarPadrao(nome) {
             if (!nome) return '';
-            const nomeLower = nome.trim().toLowerCase()
-                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-                .replace(/[^a-z0-9]/g, '_')
-                .replace(/_+/g, '_');
+            
+            // Normaliza o nome recebido para comparar sem acentos e em minúsculo
+            const nomeNorm = nome.trim().toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-            // Se for você (Douglas)
-            if (nomeLower.includes('douglas')) {
-                return 'avatars/douglas.png';
+            // Dicionário exato ligando o nome do aluno ao arquivo na sua pasta da raiz
+            const mapaAvatares = {
+                "douglas h. franca": "douglas.png",
+                "douglas": "douglas.png",
+                "gabriel do prado": "gabriel_do_prado.png",
+                "gabriel do prado jorge": "gabriel_do_prado.png",
+                "henrique cardoso": "henrique_cardoso_lessa.png",
+                "henrique cardoso lessa": "henrique_cardoso_lessa.png",
+                "isabelle correa": "isabelle_correa.png",
+                "isabelle correa dos santos": "isabelle_correa.png",
+                "joao pedro americo": "joao_pedro_americo.png",
+                "joao pedro americo cruz da silva": "joao_pedro_americo.png",
+                "leonardo de souza": "leonardo_de_souza.png",
+                "leonardo de souza vigil": "leonardo_de_souza.png",
+                "lucas antonio": "lucas_antonio.png",
+                "lucas antonio soares bulsing": "lucas_antonio.png",
+                "luiza trindade": "luiza_trindade.png",
+                "luiza trindade fraga": "luiza_trindade.png",
+                "maria eduarda": "maria_eduarda.png",
+                "maria eduarda kaminski lenz": "maria_eduarda.png",
+                "mariana cavalheiro": "mariana_cavalheiro.png",
+                "mariana cavalheiro araujo": "mariana_cavalheiro.png",
+                "rafaela gabrielly": "rafaela_gabrielly.png",
+                "rafaela gabrielly cordeiro da silva": "rafaela_gabrielly.png",
+                "sergio manoel": "sergio_manoel.png",
+                "sergio manoel espindola da rosa": "sergio_manoel.png",
+                "valentina vidal": "valentina_vidal.png",
+                "valentina vidal soares": "valentina_vidal.png"
+            };
+
+            // Se o nome exato estiver mapeado, retorna o caminho da pasta raiz
+            if (mapaAvatares[nomeNorm]) {
+                return `avatars/${mapaAvatares[nomeNorm]}`;
             }
 
-            // Exceções exatas para bater com os arquivos da sua pasta
-            if (nomeLower.includes('henrique cardoso')) return 'avatars/henrique_cardoso_lessa.png';
-            if (nomeLower.includes('gabriel do prado')) return 'avatars/gabriel_do_prado.png';
-            if (nomeLower.includes('isabelle correa')) return 'avatars/isabelle_correa.png';
-            if (nomeLower.includes('joao pedro')) return 'avatars/joao_pedro_americo.png';
-            if (nomeLower.includes('maria eduarda')) return 'avatars/maria_eduarda.png';
-            if (nomeLower.includes('sergio manoel')) return 'avatars/sergio_manoel.png';
-            if (nomeLower.includes('valentina vidal')) return 'avatars/valentina_vidal.png';
-
-            // Padrão geral para os demais
-            const partes = nome.trim().split(/\s+/);
-            const nomeCurto = partes.length > 2 ? `${partes[0]} ${partes[1]}` : nome;
-            const nomeFormatado = nomeCurto.toLowerCase()
-                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-                .replace(/[^a-z0-9_]/g, '_')
-                .replace(/_+/g, '_');
-                
+            // Fallback genérico para qualquer outro aluno caso ainda não tenha foto salva
+            const nomeFormatado = nomeNorm.replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_');
             return `avatars/${nomeFormatado}.png`;
         }
 
