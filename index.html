@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <title>Controle Presença Inteligente - E.E.E.B. Luiz de Camões</title>
-    <!-- Bibliotecas Chart.js e html2pdf -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
@@ -19,72 +18,76 @@
             position: relative;
         }
 
-        /* Fundo Estilizado em Segundo Plano (Efeito Educacional/Tecnológico) */
+        /* Fundo com Imagem Escolar Suave em Segundo Plano */
         body::before {
             content: "";
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
             background: 
-                radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 80% 70%, rgba(34, 197, 94, 0.06) 0%, transparent 40%),
-                linear-gradient(rgba(9, 13, 22, 0.88), rgba(9, 13, 22, 0.92)),
-                url('https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1920&auto=format&fit=crop');
+                linear-gradient(rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.85)),
+                url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?q=80&w=1920&auto=format&fit=crop');
             background-size: cover;
             background-position: center;
             z-index: -1;
         }
 
-        /* Tela de Login Inicial */
+        /* Tela de Login Inicial Mais Ampla e Elegante */
         #tela-login {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(9, 13, 22, 0.94);
+            background: rgba(15, 23, 42, 0.65);
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 9999;
-            backdrop-filter: blur(8px);
+            backdrop-filter: blur(4px);
         }
         .box-login {
-            background: linear-gradient(135deg, #0f172a, #131c31);
-            border: 2px solid rgba(56, 189, 248, 0.5);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+            border: 2px solid rgba(56, 189, 248, 0.4);
             border-radius: 20px;
-            padding: 35px 30px;
-            width: 400px;
+            padding: 40px 45px;
+            width: 480px;
             text-align: center;
-            box-shadow: 0 0 50px rgba(56, 189, 248, 0.25);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 20px;
         }
-        .box-login h2 { color: #fff; font-size: 22px; font-weight: 800; }
-        .box-login p { color: #94a3b8; font-size: 13px; }
+        .box-login h2 { color: #fff; font-size: 24px; font-weight: 800; letter-spacing: 0.5px; }
+        .box-login p { color: #94a3b8; font-size: 14px; margin-top: -10px; }
         .box-login input {
             background: #090d16;
             border: 1px solid rgba(56, 189, 248, 0.4);
             border-radius: 10px;
-            padding: 12px 15px;
+            padding: 14px 18px;
             color: #fff;
-            font-size: 14px;
+            font-size: 15px;
             text-align: center;
             outline: none;
+            letter-spacing: 1px;
         }
         .box-login input:focus { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.3); }
         .box-login button {
             background: linear-gradient(135deg, #0284c7, #38bdf8);
             color: #fff;
             border: none;
-            padding: 12px;
+            padding: 14px;
             border-radius: 10px;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 15px;
             cursor: pointer;
             transition: all 0.2s;
         }
         .box-login button:hover { opacity: 0.9; box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); }
-        .erro-login { color: #f87171; font-size: 12px; display: none; }
+        .erro-login { color: #f87171; font-size: 13px; display: none; font-weight: 600; }
+        .links-login {
+            display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-top: -5px;
+        }
+        .links-login a { color: #38bdf8; text-decoration: none; cursor: pointer; }
+        .links-login a:hover { text-decoration: underline; }
 
-        /* Estrutura Principal do Painel (Oculta até o login) */
+        /* Estrutura Principal do Painel */
         #app-principal {
             display: none;
             flex-direction: column;
@@ -292,9 +295,14 @@
         <div class="box-login">
             <h2>E.E.E.B. Luiz de Camões</h2>
             <p>Painel de Chamada Inteligente</p>
-            <input type="password" id="senhaAdmin" placeholder="Digite a senha (chamada2026)" onkeypress="if(event.key === 'Enter') fazerLogin()">
+            <!-- CORRIGIDO: type="password" para ocultar os caracteres da senha -->
+            <input type="password" id="senhaAdmin" placeholder="Digite sua senha de acesso" onkeypress="if(event.key === 'Enter') fazerLogin()">
             <button onclick="fazerLogin()">Acessar Painel</button>
             <div id="erroLogin" class="erro-login">Senha incorreta. Tente novamente.</div>
+            <div class="links-login">
+                <a onclick="alert('Funcionalidade de cadastro e PIN mestre em breve!')">Criar Nova Senha / PIN</a>
+                <a onclick="alert('Contate o administrador do sistema.')">Ajuda / Suporte</a>
+            </div>
         </div>
     </div>
 
@@ -326,7 +334,7 @@
         </div>
 
         <div class="painel-container">
-            <!-- ABA 1: TEMPO REAL (Mostra a última chamada ativa de cada turma) -->
+            <!-- ABA 1: TEMPO REAL -->
             <div id="aba-tempo-real" class="conteudo-aba ativo">
                 <div id="container-aulas">
                     <p style="color: #94a3b8; text-align: center; margin-top: 60px; font-size: 15px;">Aguardando chamadas ativas das turmas...</p>
