@@ -167,19 +167,30 @@
 
         const coresNeon = ['#38bdf8', '#4ade80', '#facc15', '#f472b6', '#a78bfa', '#38ef7d'];
 
-       function gerarAvatarPadrao(nome) {
+      function gerarAvatarPadrao(nome) {
             if (!nome) return '';
-            
-            // Tratamento especial para o seu nome
-            const nomeLower = nome.trim().toLowerCase();
+            const nomeLower = nome.trim().toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9]/g, '_')
+                .replace(/_+/g, '_');
+
+            // Se for você (Douglas)
             if (nomeLower.includes('douglas')) {
                 return 'avatars/douglas.png';
             }
 
-            // Pega apenas os dois primeiros nomes do aluno para bater com os seus arquivos curtos (ex: gabriel_do_prado)
-            const partes = nome.trim().split(/\s+/);
-            const nomeCurto = partes.slice(0, 2).join(' ');
+            // Exceções exatas para bater com os arquivos da sua pasta
+            if (nomeLower.includes('henrique cardoso')) return 'avatars/henrique_cardoso_lessa.png';
+            if (nomeLower.includes('gabriel do prado')) return 'avatars/gabriel_do_prado.png';
+            if (nomeLower.includes('isabelle correa')) return 'avatars/isabelle_correa.png';
+            if (nomeLower.includes('joao pedro')) return 'avatars/joao_pedro_americo.png';
+            if (nomeLower.includes('maria eduarda')) return 'avatars/maria_eduarda.png';
+            if (nomeLower.includes('sergio manoel')) return 'avatars/sergio_manoel.png';
+            if (nomeLower.includes('valentina vidal')) return 'avatars/valentina_vidal.png';
 
+            // Padrão geral para os demais
+            const partes = nome.trim().split(/\s+/);
+            const nomeCurto = partes.length > 2 ? `${partes[0]} ${partes[1]}` : nome;
             const nomeFormatado = nomeCurto.toLowerCase()
                 .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
                 .replace(/[^a-z0-9_]/g, '_')
