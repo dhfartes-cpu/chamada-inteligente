@@ -323,6 +323,17 @@
             width: 280px; height: 280px; margin: 0 auto; position: relative;
         }
 
+        /* Cabeçalhos exclusivos para impressão PDF profissional em Fundo Branco */
+        .cabecalho-pdf-impresso {
+            display: none;
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #0284c7;
+            padding-bottom: 10px;
+        }
+        .cabecalho-pdf-impresso h2 { font-size: 18px; color: #0f172a; font-weight: 900; }
+        .cabecalho-pdf-impresso p { font-size: 12px; color: #334155; margin-top: 3px; }
+
         footer {
             margin-top: 10px; text-align: center; font-size: 12px; color: #94a3b8;
             flex-shrink: 0; letter-spacing: 0.5px; font-weight: 500;
@@ -407,10 +418,18 @@
                     <button class="btn-acao-relatorio" onclick="baixarRelatorioPDF()">📥 Baixar Relatório da Turma em PDF</button>
                 </div>
                 <div class="tabela-wrapper" id="areaImpressaoPDF">
-                    <table class="relatorio">
+                    
+                    <!-- Cabeçalho visível apenas ao gerar o PDF da Turma -->
+                    <div id="cabecalhoRelatorioTurmaPDF" style="display: none; text-align: center; margin-bottom: 15px; border-bottom: 2px solid #0284c7; padding-bottom: 10px;">
+                        <h2 style="font-size: 18px; color: #0f172a; font-weight: 900;">E.E.E.B. LUIZ DE CAMÕES</h2>
+                        <p style="font-size: 12px; color: #334155; font-weight: bold; margin-top: 2px;">Relatório Geral de Frequência Escolar — Turma <span id="spanTurmaPDFRel">91</span></p>
+                        <p id="dataEmissaoRelTurma" style="font-size: 10px; color: #64748b; margin-top: 4px;"></p>
+                    </div>
+
+                    <table class="relatorio" id="tabelaRelatorioGeral">
                         <thead>
                             <tr>
-                                <th>Aluno(a) (Clique para ver gráfico completo e PDF)</th>
+                                <th>Aluno(a)</th>
                                 <th>Aulas Registradas</th>
                                 <th>Faltas Totais (Períodos)</th>
                                 <th>Frequência Geral (%)</th>
@@ -432,6 +451,13 @@
     <!-- MODAL AMPLIADO DE DETALHES DO ALUNO COM GRÁFICO E PDF -->
     <div id="modalAluno" class="modal-overlay">
         <div class="modal-conteudo" id="areaPDFAluno">
+            
+            <div id="cabecalhoImpressoPDF" class="cabecalho-pdf-impresso">
+                <h2>E.E.E.B. LUIZ DE CAMÕES</h2>
+                <p>Sistema de Controle de Frequência Escolar — Boletim Individual do Aluno</p>
+                <p id="dataHoraEmissaoPDF" style="font-size: 10px; color: #64748b; margin-top: 4px;"></p>
+            </div>
+
             <div class="modal-header">
                 <div class="modal-header-info">
                     <img id="modalAvatarAluno" src="" alt="Avatar" onerror="this.src='https://ui-avatars.com/api/?name=Aluno&background=0284c7&color=fff'">
@@ -626,7 +652,7 @@
                     return;
                 }
 
-                // REGRA CORRIGIDA: Mantém estritamente APENAS O CARD MAIS RECENTE POR TURMA (Substituição imediata)
+                // REGRA BLINDADA: APENAS 1 CARD POR TURMA (Substituição imediata ao mudar de disciplina)
                 const ultimaChamadaPorTurma = {};
                 
                 cacheDadosGlobais.forEach(aluno => {
@@ -634,11 +660,9 @@
                     const disciplinaAtual = String(aluno.disciplina || 'Artes').trim();
                     const timestampRegistro = Number(aluno.timestamp || 0);
 
-                    // Se ainda não tem registro para essa turma, ou se o registro atual for mais novo que o anterior guardado, substitui
                     if (!ultimaChamadaPorTurma[turma] || timestampRegistro >= ultimaChamadaPorTurma[turma].timestampMax) {
                         
-                        // Captura rigorosamente o horário fixo do envio do app sem atualizar com o relógio atual
-                        const horarioFixo = aluno.horario || (aluno.data && aluno.data.includes(' ') ? aluno.data.split(' ')[1] : 'Registrado');
+                        const horarioFixo = aluno.horario || (aluno.data && aluno.data.includes(' ') ? aluno.data.split(' ')[1] : new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}));
                         const dataFixa = aluno.data ? aluno.data.split(' ')[0] : new Date().toLocaleDateString('pt-BR');
 
                         ultimaChamadaPorTurma[turma] = {
@@ -653,7 +677,7 @@
                         };
                     }
 
-                    // Preenche o mapa de alunos apenas para a última chamada daquela turma
+                    // Preenche os alunos se pertencerem à chamada mais recente daquela turma
                     if (ultimaChamadaPorTurma[turma].disciplina === disciplinaAtual) {
                         const nomeAluno = String(aluno.nome || '').trim();
                         if (nomeAluno) {
@@ -776,13 +800,13 @@
             listaAlunosTurma.forEach(nome => {
                 const stats = estatisticas[nome];
                 const frequenciaPercent = stats.chamadas > 0 ? Math.max(0, Math.round(((stats.chamadas * 2 - stats.faltasTotal) / (stats.chamadas * 2)) * 100)) : 100;
-                const corFreq = frequenciaPercent < 75 && stats.chamadas > 0 ? '#f87171' : '#4ade80';
+                const corFreq = frequenciaPercent < 75 && stats.chamadas > 0 ? '#dc2626' : '#16a34a';
 
                 htmlLinhas += `
                     <tr onclick='abrirDetalhesAluno("${nome}", ${JSON.stringify(stats.disciplinasFaltas)})'>
-                        <td style="font-weight: 600; color: #fff;">👤 ${nome}</td>
+                        <td style="font-weight: 600;">👤 ${nome}</td>
                         <td>${stats.chamadas}</td>
-                        <td style="color: ${stats.faltasTotal > 0 ? '#f87171' : '#cbd5e1'};">${stats.faltasTotal}</td>
+                        <td style="color: ${stats.faltasTotal > 0 ? '#dc2626' : '#334155'};">${stats.faltasTotal}</td>
                         <td><strong style="color: ${corFreq};">${stats.chamadas > 0 ? frequenciaPercent + '%' : 'Sem registros'}</strong></td>
                     </tr>
                 `;
@@ -828,14 +852,14 @@
             const ctx = document.getElementById('graficoPizzaAluno').getContext('2d');
             
             if (disciplinasChaves.length === 0 || valoresFaltas.every(v => v === 0)) {
-                document.getElementById('modalTextoDetalhes').innerHTML = '<p style="text-align:center; color:#22c55e; margin-top:10px;">Nenhuma falta registrada para este aluno!</p>';
+                document.getElementById('modalTextoDetalhes').innerHTML = '<p style="text-align:center; color:#16a34a; margin-top:10px; font-weight:bold;">Nenhuma falta registrada para este aluno!</p>';
             } else {
                 let htmlResumo = '<p style="color: #0284c7; font-weight: bold; margin-top: 5px;">Resumo por Disciplina:</p>';
                 disciplinasChaves.forEach(disc => {
                     const info = disciplinasObj[disc];
                     const aulasTotalPeriodos = info.total * 2;
                     const pres = Math.max(0, aulasTotalPeriodos - info.faltas);
-                    htmlResumo += `<div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px; display: flex; justify-content: space-between; font-size: 12px; color: #1e293b; border: 1px solid #cbd5e1;">
+                    htmlResumo += `<div style="background: #f8fafc; padding: 6px 10px; border-radius: 6px; display: flex; justify-content: space-between; font-size: 12px; color: #1e293b; border: 1px solid #cbd5e1;">
                         <span><strong>${disc}</strong> (${info.total} chamadas)</span>
                         <span><span style="color: #16a34a;">Presenças (Períodos): ${pres}</span> | <span style="color: #dc2626;">Faltas (Períodos): ${info.faltas}</span></span>
                     </div>`;
@@ -859,7 +883,7 @@
                     plugins: {
                         legend: {
                             position: 'bottom',
-                            labels: { color: '#334155', font: { size: 11, weight: 'bold' } }
+                            labels: { color: '#0f172a', font: { size: 11, weight: 'bold' } }
                         }
                     }
                 }
@@ -870,9 +894,38 @@
             document.getElementById('modalAluno').style.display = 'none';
         }
 
+        // RELATÓRIO GERAL DA TURMA EM PDF (FUNDO BRANCO LIMPO E ESCOLAR)
         function baixarRelatorioPDF() {
             const turma = document.getElementById('selectTurmaHistorico').value;
             const elemento = document.getElementById('areaImpressaoPDF');
+            const cabecalhoPDF = document.getElementById('cabecalhoRelatorioTurmaPDF');
+            const spanTurma = document.getElementById('spanTurmaPDFRel');
+            const dataEmissao = document.getElementById('dataEmissaoRelTurma');
+            const tabelaGeral = document.getElementById('tabelaRelatorioGeral');
+
+            spanTurma.textContent = turma;
+            const agora = new Date();
+            dataEmissao.textContent = `Emitido em: ${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} — SEDUC / 28ª CRE`;
+
+            cabecalhoPDF.style.display = 'block';
+            elemento.style.background = '#ffffff';
+            elemento.style.color = '#0f172a';
+            tabelaGeral.style.color = '#0f172a';
+
+            const linhas = tabelaGeral.querySelectorAll('tr');
+            linhas.forEach(tr => {
+                const ths = tr.querySelectorAll('th');
+                ths.forEach(th => {
+                    th.style.background = '#0284c7';
+                    th.style.color = '#ffffff';
+                });
+                const tds = tr.querySelectorAll('td');
+                tds.forEach(td => {
+                    td.style.color = '#0f172a';
+                    td.style.borderBottom = '1px solid #cbd5e1';
+                });
+            });
+
             const opt = {
                 margin:       10,
                 filename:     `Relatorio_Frequencia_Turma_${turma}.pdf`,
@@ -880,17 +933,43 @@
                 html2canvas:  { scale: 2, useCORS: true },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
-            html2pdf().from(elemento).set(opt).save();
+
+            html2pdf().from(elemento).set(opt).save().then(() => {
+                cabecalhoPDF.style.display = 'none';
+                elemento.style.background = '';
+                elemento.style.color = '';
+                tabelaGeral.style.color = '';
+                renderizarRelatorio();
+            });
         }
 
+        // RELATÓRIO INDIVIDUAL DO ALUNO EM PDF (FUNDO BRANCO PROFISSIONAL COM CABEÇALHO ESCOLAR)
         function baixarPDFAluno() {
             const nomeAluno = alunoSelecionadoAtual ? alunoSelecionadoAtual.nome : 'Aluno';
             const modalEl = document.querySelector('.modal-conteudo');
             const blocoControles = document.getElementById('blocoControlesModal');
             const botaoFechar = modalEl.querySelector('.btn-fechar-modal');
+            const cabecalhoPDF = document.getElementById('cabecalhoImpressoPDF');
+            const dataHoraEl = document.getElementById('dataHoraEmissaoPDF');
+            const subTituloModal = document.getElementById('subTituloBoletimModal');
 
+            const periodoSelect = document.getElementById('selectPeriodoDias');
+            const periodoTexto = periodoSelect.options[periodoSelect.selectedIndex].text;
+
+            const agora = new Date();
+            dataHoraEl.textContent = `Período: ${periodoTexto} | Emitido em: ${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} — SEDUC / 28ª CRE`;
+
+            modalEl.style.background = '#ffffff';
+            modalEl.style.color = '#0f172a';
+            modalEl.style.border = '1px solid #cbd5e1';
+            subTituloModal.style.color = '#64748b';
+            
             blocoControles.style.display = 'none';
             botaoFechar.style.display = 'none';
+            cabecalhoPDF.style.display = 'block';
+
+            const textoDetalhes = document.getElementById('modalTextoDetalhes');
+            textoDetalhes.style.color = '#0f172a';
 
             const opt = {
                 margin:       10,
@@ -901,8 +980,15 @@
             };
 
             html2pdf().from(modalEl).set(opt).save().then(() => {
+                modalEl.style.background = '#0f172a';
+                modalEl.style.color = '#f1f5f9';
+                modalEl.style.border = '2px solid rgba(56, 189, 248, 0.5)';
+                subTituloModal.style.color = '#94a3b8';
+                textoDetalhes.style.color = '#cbd5e1';
+
                 blocoControles.style.display = 'flex';
                 botaoFechar.style.display = 'block';
+                cabecalhoPDF.style.display = 'none';
             });
         }
     </script>
