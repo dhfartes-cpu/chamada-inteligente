@@ -29,39 +29,34 @@ export default async function handler(req, res) {
     `;
 
     if (req.method === 'POST') {
-      const { turma, data, dados } = req.body;
+      const alunoObj = req.body;
       
-      if (!turma || !data) {
-        return res.status(400).json({ sucesso: false, erro: 'Turma e data são obrigatórias.' });
+      if (!alunoObj || !alunoObj.nome) {
+        return res.status(400).json({ sucesso: false, erro: 'Dados do aluno inválidos.' });
       }
 
+      const turma = alunoObj.turma || 'Geral';
+      const dataAtual = new Date().toLocaleDateString('pt-BR');
+
+      // Salva o objeto do aluno enviado direto pelo app Android
       await sql`
         INSERT INTO presencas (turma, data, dados)
-        VALUES (${turma}, ${data}, ${JSON.stringify(dados || {})})
+        VALUES (${turma}, ${dataAtual}, ${JSON.stringify(alunoObj)})
       `;
       
-      return res.status(200).json({ sucesso: true, mensagem: 'Salvo com sucesso!' });
+      return res.status(200).json({ sucesso: true, mensagem: 'Presença salva com sucesso!' });
     } 
     
     if (req.method === 'GET') {
-      // Busca todos os registros salvos e extrai a coluna 'dados' onde estão os alunos
+      // Pega os últimos 100 registros salvos na tabela
       const resultados = await sql`
-        SELECT dados FROM presencas ORDER BY id DESC LIMIT 50
+        SELECT dados FROM presencas ORDER BY id DESC LIMIT 100
       `;
       
-      // O painel web espera um array direto de alunos ou objetos de chamada
-      let listaConsolidada = [];
-      resultados.forEach(row => {
-        if (row.dados) {
-          if (Array.isArray(row.dados)) {
-            listaConsolidada.push(...row.dados);
-          } else if (typeof row.dados === 'object') {
-            listaConsolidada.push(row.dados);
-          }
-        }
-      });
+      // Converte para o formato de lista que o painel web espera
+      let listaAlunos = resultados.map(row => row.dados);
 
-      return res.status(200).json(listaConsolidada);
+      return res.status(200).json(listaAlunos);
     }
 
     if (req.method === 'DELETE') {
