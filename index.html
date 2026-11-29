@@ -418,10 +418,18 @@
                     <button class="btn-acao-relatorio" onclick="baixarRelatorioPDF()">📥 Baixar Relatório da Turma em PDF</button>
                 </div>
                 <div class="tabela-wrapper" id="areaImpressaoPDF">
-                    <table class="relatorio">
+                    
+                    <!-- CABEÇALHO EXCLUSIVO PARA IMPRESSÃO EM PDF DO RELATÓRIO GERAL -->
+                    <div id="cabecalhoRelatorioTurmaPDF" style="display: none; text-align: center; margin-bottom: 20px; border-bottom: 2px solid #0284c7; padding-bottom: 12px;">
+                        <h2 style="font-size: 18px; color: #0f172a; font-weight: 900;">E.E.E.B. LUIZ DE CAMÕES</h2>
+                        <p style="font-size: 12px; color: #334155; font-weight: bold; margin-top: 2px;">Relatório Geral de Frequência Escolar — Turma <span id="spanTurmaPDFRel">91</span></p>
+                        <p id="dataEmissaoRelTurma" style="font-size: 10px; color: #64748b; margin-top: 4px;"></p>
+                    </div>
+
+                    <table class="relatorio" id="tabelaRelatorioGeral">
                         <thead>
                             <tr>
-                                <th>Aluno(a) (Clique para ver gráfico completo e PDF)</th>
+                                <th>Aluno(a)</th>
                                 <th>Aulas Registradas</th>
                                 <th>Faltas Totais (Períodos)</th>
                                 <th>Frequência Geral (%)</th>
@@ -493,7 +501,7 @@
             "301": ["Ana Luiza Amorim Bitencourt", "Eduarda Machado D'Ávila", "Evellyn dos Santos Tomasi", "Gabriely Pinto do Prado", "Ian Kaminski Leopoldo", "Isabele Acosta de Moura", "Kassiano Augusto Fialho Farias", "Maria Eduarda Ramos Gomes", "Nicolle Vieira Nunes", "Vitoria Fermiano do Nascimento"]
         };
 
-        // LISTA RESTRITA APENAS AOS ALUNOS QUE POSSUEM AVATAR CADASTRADO NO TOPO
+        // LISTA RESTRITA DOS ALUNOS COM AVATAR PARA O TOPO DA ELETIVA 91
         const alunosComAvatarTurma91 = [
             "Gabriel do Prado Jorge",
             "Henrique Cardoso Lessa",
@@ -787,13 +795,13 @@
             listaAlunosTurma.forEach(nome => {
                 const stats = estatisticas[nome];
                 const frequenciaPercent = stats.chamadas > 0 ? Math.max(0, Math.round(((stats.chamadas * 2 - stats.faltasTotal) / (stats.chamadas * 2)) * 100)) : 100;
-                const corFreq = frequenciaPercent < 75 && stats.chamadas > 0 ? '#f87171' : '#4ade80';
+                const corFreq = frequenciaPercent < 75 && stats.chamadas > 0 ? '#dc2626' : '#16a34a';
 
                 htmlLinhas += `
                     <tr onclick='abrirDetalhesAluno("${nome}", ${JSON.stringify(stats.disciplinasFaltas)})'>
-                        <td style="font-weight: 600; color: #fff;">👤 ${nome}</td>
+                        <td style="font-weight: 600;">👤 ${nome}</td>
                         <td>${stats.chamadas}</td>
-                        <td style="color: ${stats.faltasTotal > 0 ? '#f87171' : '#cbd5e1'};">${stats.faltasTotal}</td>
+                        <td style="color: ${stats.faltasTotal > 0 ? '#dc2626' : '#334155'};">${stats.faltasTotal}</td>
                         <td><strong style="color: ${corFreq};">${stats.chamadas > 0 ? frequenciaPercent + '%' : 'Sem registros'}</strong></td>
                     </tr>
                 `;
@@ -839,14 +847,14 @@
             const ctx = document.getElementById('graficoPizzaAluno').getContext('2d');
             
             if (disciplinasChaves.length === 0 || valoresFaltas.every(v => v === 0)) {
-                document.getElementById('modalTextoDetalhes').innerHTML = '<p style="text-align:center; color:#22c55e; margin-top:10px;">Nenhuma falta registrada para este aluno!</p>';
+                document.getElementById('modalTextoDetalhes').innerHTML = '<p style="text-align:center; color:#16a34a; margin-top:10px; font-weight:bold;">Nenhuma falta registrada para este aluno!</p>';
             } else {
                 let htmlResumo = '<p style="color: #0284c7; font-weight: bold; margin-top: 5px;">Resumo por Disciplina:</p>';
                 disciplinasChaves.forEach(disc => {
                     const info = disciplinasObj[disc];
                     const aulasTotalPeriodos = info.total * 2;
                     const pres = Math.max(0, aulasTotalPeriodos - info.faltas);
-                    htmlResumo += `<div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px; display: flex; justify-content: space-between; font-size: 12px; color: #1e293b; border: 1px solid #cbd5e1;">
+                    htmlResumo += `<div style="background: #f8fafc; padding: 6px 10px; border-radius: 6px; display: flex; justify-content: space-between; font-size: 12px; color: #1e293b; border: 1px solid #cbd5e1;">
                         <span><strong>${disc}</strong> (${info.total} chamadas)</span>
                         <span><span style="color: #16a34a;">Presenças (Períodos): ${pres}</span> | <span style="color: #dc2626;">Faltas (Períodos): ${info.faltas}</span></span>
                     </div>`;
@@ -870,7 +878,7 @@
                     plugins: {
                         legend: {
                             position: 'bottom',
-                            labels: { color: '#334155', font: { size: 11, weight: 'bold' } }
+                            labels: { color: '#0f172a', font: { size: 11, weight: 'bold' } }
                         }
                     }
                 }
@@ -881,9 +889,40 @@
             document.getElementById('modalAluno').style.display = 'none';
         }
 
+        // FUNÇÃO DE IMPRESSÃO PROFISSIONAL DO RELATÓRIO GERAL DA TURMA EM PDF (FUNDO BRANCO LIMPO)
         function baixarRelatorioPDF() {
             const turma = document.getElementById('selectTurmaHistorico').value;
             const elemento = document.getElementById('areaImpressaoPDF');
+            const cabecalhoPDF = document.getElementById('cabecalhoRelatorioTurmaPDF');
+            const spanTurma = document.getElementById('spanTurmaPDFRel');
+            const dataEmissao = document.getElementById('dataEmissaoRelTurma');
+            const tabelaGeral = document.getElementById('tabelaRelatorioGeral');
+
+            spanTurma.textContent = turma;
+            const agora = new Date();
+            dataEmissao.textContent = `Emitido em: ${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} — SEDUC / 28ª CRE`;
+
+            // Transforma temporariamente em tema claro otimizado para impressão escolar
+            cabecalhoPDF.style.display = 'block';
+            elemento.style.background = '#ffffff';
+            elemento.style.color = '#0f172a';
+            tabelaGeral.style.color = '#0f172a';
+
+            // Ajusta o estilo das linhas da tabela para o fundo branco
+            const linhas = tabelaGeral.querySelectorAll('tr');
+            linhas.forEach(tr => {
+                const ths = tr.querySelectorAll('th');
+                ths.forEach(th => {
+                    th.style.background = '#0284c7';
+                    th.style.color = '#ffffff';
+                });
+                const tds = tr.querySelectorAll('td');
+                tds.forEach(td => {
+                    td.style.color = '#0f172a';
+                    td.style.borderBottom = '1px solid #cbd5e1';
+                });
+            });
+
             const opt = {
                 margin:       10,
                 filename:     `Relatorio_Frequencia_Turma_${turma}.pdf`,
@@ -891,7 +930,15 @@
                 html2canvas:  { scale: 2, useCORS: true },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
-            html2pdf().from(elemento).set(opt).save();
+
+            html2pdf().from(elemento).set(opt).save().then(() => {
+                // Restaura o visual padrão escuro do painel após gerar o PDF
+                cabecalhoPDF.style.display = 'none';
+                elemento.style.background = '';
+                elemento.style.color = '';
+                tabelaGeral.style.color = '';
+                renderizarRelatorio();
+            });
         }
 
         function baixarPDFAluno() {
