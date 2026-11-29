@@ -180,7 +180,6 @@
 
         const coresNeon = ['#38bdf8', '#4ade80', '#facc15', '#f472b6', '#a78bfa', '#38ef7d'];
 
-        // Função para buscar o avatar na pasta local public/avatars/
         function gerarAvatarPadrao(nome) {
             if (!nome) return '';
             const nomeFormatado = nome.trim().toLowerCase()
@@ -209,7 +208,6 @@
                     return;
                 }
 
-                // FUSÃO DE REGISTROS: Agrupa e junta todas as faltas enviadas pelo app para o mesmo aluno
                 const mapConsolidado = new Map();
                 
                 dados.forEach(aluno => {
