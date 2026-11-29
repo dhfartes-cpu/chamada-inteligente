@@ -203,6 +203,7 @@
                     return;
                 }
 
+                // FUSÃO DE REGISTROS: Agrupa e junta todas as faltas enviadas pelo app para o mesmo aluno
                 const mapConsolidado = new Map();
                 
                 dados.forEach(aluno => {
@@ -210,6 +211,7 @@
                     const nomeNormalizado = aluno.nome.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
                     const chaveUnica = `${aluno.turma || 'Geral'}-${nomeNormalizado}`;
 
+                    // Extrai os números de falta deste objeto
                     let faltasItem = [];
                     if (aluno.faltas) {
                         if (Array.isArray(aluno.faltas)) {
@@ -226,6 +228,7 @@
                     }
 
                     if (mapConsolidado.has(chaveUnica)) {
+                        // Se já tem registro desse aluno, combina as faltas (ex: [1] + [2] = [1, 2])
                         const regExistente = mapConsolidado.get(chaveUnica);
                         const combinadas = [...new Set([...regExistente.faltas, ...faltasItem])];
                         regExistente.faltas = combinadas;
