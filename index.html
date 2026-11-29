@@ -497,7 +497,8 @@
                 document.getElementById('tela-login').style.display = 'none';
                 document.getElementById('app-principal').style.display = 'flex';
                 sincronizarPresencas();
-                intervaloSync = setInterval(sincronizarPresencas, 4000);
+                // Sincronização ultrarrápida a cada 1.5 segundos para refletir na hora o que o app envia
+                intervaloSync = setInterval(sincronizarPresencas, 1500);
             } else {
                 document.getElementById('erroLogin').style.display = 'block';
             }
@@ -582,49 +583,52 @@
                 const resposta = await fetch('/api/presenca');
                 let dados = await resposta.json();
                 
-                // UPSERT LÓGICO: Agrupa por chave única (Turma + Disciplina + Data) para atualizar em vez de duplicar
-                const mapaUnico = new Map();
+                // ISOLAMENTO DE DISCIPLINA E TURMA: Mantém apenas o registro mais recente enviado pelo professor para cada Turma + Disciplina
+                const mapaUltimaAulaPorTurmaDisc = new Map();
                 if (Array.isArray(dados)) {
                     dados.forEach(item => {
-                        const chave = `${String(item.turma || '').trim()}_${String(item.disciplina || '').trim()}_${String(item.data || '').trim()}_${String(item.nome || '').trim()}`;
-                        mapaUnico.set(chave, item);
+                        const turma = String(item.turma || '').trim();
+                        const disciplina = String(item.disciplina || 'Artes').trim();
+                        const chaveUnicaTurmaDisc = `${turma}_${disciplina}`;
+                        
+                        // Guarda cada aluno vinculado à sua última chamada daquela disciplina exata
+                        if (!mapaUltimaAulaPorTurmaDisc.has(chaveUnicaTurmaDisc)) {
+                            mapaUltimaAulaPorTurmaDisc.set(chaveUnicaTurmaDisc, {
+                                turma: turma,
+                                disciplina: disciplina,
+                                professor: item.professor || 'Douglas H. França',
+                                periodo: item.periodo || '2 Períodos',
+                                data: item.data ? item.data.split(' ')[0] : new Date().toLocaleDateString('pt-BR'),
+                                // FIX DO RELÓGIO: Captura estritamente o horário fixo que veio do app (ou fallback para o horário da chamada)
+                                horario: item.horario || (item.data && item.data.includes(' ') ? item.data.split(' ')[1] : new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})),
+                                alunosMap: new Map()
+                            });
+                        }
+                        
+                        const blocoAula = mapaUltimaAulaPorTurmaDisc.get(chaveUnicaTurmaDisc);
+                        const nomeAluno = String(item.nome || '').trim();
+                        if (nomeAluno) {
+                            blocoAula.alunosMap.set(nomeAluno, item);
+                        }
                     });
                 }
-                cacheDadosGlobais = Array.from(mapaUnico.values());
+                
+                // Achata para exibição em tempo real das turmas ativas
+                cacheDadosGlobais = dados || [];
                 
                 const containerAulas = document.getElementById('container-aulas');
+                const blocosAtivos = Array.from(mapaUltimaAulaPorTurmaDisc.values());
 
-                if (!cacheDadosGlobais || cacheDadosGlobais.length === 0) {
+                if (blocosAtivos.length === 0) {
                     containerAulas.innerHTML = '<p style="color: #94a3b8; text-align: center; margin-top: 60px; font-size: 15px;">Nenhuma chamada ativa no momento.</p>';
                     emSincronizacao = false;
                     return;
                 }
 
-                const ultimaChamadaPorTurma = {};
-                cacheDadosGlobais.forEach(aluno => {
-                    const turma = String(aluno.turma || 'Geral').trim();
-                    if (!ultimaChamadaPorTurma[turma]) {
-                        ultimaChamadaPorTurma[turma] = {
-                            turma: turma,
-                            disciplina: aluno.disciplina || 'Artes',
-                            professor: aluno.professor || 'Douglas H. França',
-                            periodo: aluno.periodo || '2 Períodos',
-                            data: aluno.data || new Date().toLocaleDateString('pt-BR'),
-                            horario: aluno.horario || new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}),
-                            alunosMap: new Map()
-                        };
-                    }
-                    const nomeAluno = aluno.nome || '';
-                    if (nomeAluno) {
-                        ultimaChamadaPorTurma[turma].alunosMap.set(nomeAluno, aluno);
-                    }
-                });
-
                 containerAulas.innerHTML = '';
                 let indiceCor = 0;
 
-                Object.keys(ultimaChamadaPorTurma).forEach(turmaKey => {
-                    const bloco = ultimaChamadaPorTurma[turmaKey];
+                blocosAtivos.forEach(bloco => {
                     const corAtual = coresNeon[indiceCor % coresNeon.length];
                     indiceCor++;
 
@@ -679,6 +683,7 @@
                                 <span class="badge-presente">✅ ${totalPresentes} Presentes</span>
                                 <span class="badge-falta">❌ ${totalFaltas} Faltas</span>
                             </div>
+                            <!-- AQUI EXIBE A DATA E O HORÁRIO FIXO DA CHAMADA REALIZADA PELO PROFESSOR -->
                             <div class="meta-aula">
                                 📅 ${bloco.data} &nbsp;|&nbsp; 🕒 ${bloco.horario} &nbsp;|&nbsp; ⏱️ ${bloco.periodo}
                             </div>
@@ -722,7 +727,6 @@
                     }
                     estatisticas[nomeOficial].disciplinasFaltas[disc].total++;
 
-                    // SOMA EXATA DOS PERÍODOS DE FALTAS (reg.faltas.length)
                     if (reg.faltas && reg.faltas.length > 0) {
                         const qtdFaltasNestaAula = reg.faltas.length;
                         estatisticas[nomeOficial].faltasTotal += qtdFaltasNestaAula;
@@ -861,6 +865,7 @@
             modalEl.style.border = '1px solid #cbd5e1';
             subTituloModal.style.color = '#64748b';
             
+            blocoCentres = false;
             blocoControles.style.display = 'none';
             botaoFechar.style.display = 'none';
             cabecalhoPDF.style.display = 'block';
