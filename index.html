@@ -180,14 +180,8 @@
 
         const coresNeon = ['#38bdf8', '#4ade80', '#facc15', '#f472b6', '#a78bfa', '#38ef7d'];
 
-        // Função segura que tenta carregar o avatar local e usa o online como fallback automático
         function gerarAvatarPadrao(nome) {
-            if (!nome) return '';
-            const nomeFormatado = nome.trim().toLowerCase()
-                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-                .replace(/[^a-z0-9_]/g, '_')
-                .replace(/_+/g, '_');
-            return `avatars/${nomeFormatado}.png`;
+            return `https://ui-avatars.com/api/?name=${encodeURIComponent(nome)}&background=0284c7&color=fff&size=96&bold=true&font-size=0.4`;
         }
 
         async function resetarPainel() {
@@ -209,6 +203,7 @@
                     return;
                 }
 
+                // FUSÃO DE REGISTROS: Agrupa e junta todas as faltas enviadas pelo app para o mesmo aluno
                 const mapConsolidado = new Map();
                 
                 dados.forEach(aluno => {
@@ -216,6 +211,7 @@
                     const nomeNormalizado = aluno.nome.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
                     const chaveUnica = `${aluno.turma || 'Geral'}-${nomeNormalizado}`;
 
+                    // Extrai os números de falta deste objeto
                     let faltasItem = [];
                     if (aluno.faltas) {
                         if (Array.isArray(aluno.faltas)) {
@@ -232,6 +228,7 @@
                     }
 
                     if (mapConsolidado.has(chaveUnica)) {
+                        // Se já tem registro desse aluno, combina as faltas (ex: [1] + [2] = [1, 2])
                         const regExistente = mapConsolidado.get(chaveUnica);
                         const combinadas = [...new Set([...regExistente.faltas, ...faltasItem])];
                         regExistente.faltas = combinadas;
@@ -283,7 +280,6 @@
 
                     listaCompletaTurma.forEach(alunoObj => {
                         const fotoAvatar = gerarAvatarPadrao(alunoObj.nome);
-                        const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(alunoObj.nome)}&background=0284c7&color=fff&size=96&bold=true&font-size=0.4`;
                         let badgeHtml = '';
 
                         if (alunoObj.faltas && alunoObj.faltas.length > 0) {
@@ -297,7 +293,7 @@
 
                         cardsHtml += `
                             <div class="card-aluno">
-                                <img src="${fotoAvatar}" alt="${alunoObj.nome}" onerror="this.onerror=null; this.src='${fallbackUrl}';">
+                                <img src="${fotoAvatar}" alt="${alunoObj.nome}">
                                 <h4 title="${alunoObj.nome}">${alunoObj.nome}</h4>
                                 <div class="detalhes">Turma ${bloco.turma}</div>
                                 ${badgeHtml}
