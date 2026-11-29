@@ -180,8 +180,15 @@
 
         const coresNeon = ['#38bdf8', '#4ade80', '#facc15', '#f472b6', '#a78bfa', '#38ef7d'];
 
+        // Função inteligente adaptada para buscar avatares locais em public/avatars/ com fallback automático
         function gerarAvatarPadrao(nome) {
-            return `https://ui-avatars.com/api/?name=${encodeURIComponent(nome)}&background=0284c7&color=fff&size=96&bold=true&font-size=0.4`;
+            if (!nome) return '';
+            const nomeFormatado = nome.trim().toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9_]/g, '_')
+                .replace(/_+/g, '_');
+            
+            return `public/avatars/${nomeFormatado}.png`;
         }
 
         async function resetarPainel() {
@@ -228,7 +235,6 @@
                     }
 
                     if (mapConsolidado.has(chaveUnica)) {
-                        // Se já tem registro desse aluno, combina as faltas (ex: [1] + [2] = [1, 2])
                         const regExistente = mapConsolidado.get(chaveUnica);
                         const combinadas = [...new Set([...regExistente.faltas, ...faltasItem])];
                         regExistente.faltas = combinadas;
@@ -293,7 +299,7 @@
 
                         cardsHtml += `
                             <div class="card-aluno">
-                                <img src="${fotoAvatar}" alt="${alunoObj.nome}">
+                                <img src="${fotoAvatar}" alt="${alunoObj.nome}" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(alunoObj.nome)}&background=0284c7&color=fff&size=96&bold=true&font-size=0.4';">
                                 <h4 title="${alunoObj.nome}">${alunoObj.nome}</h4>
                                 <div class="detalhes">Turma ${bloco.turma}</div>
                                 ${badgeHtml}
@@ -350,10 +356,11 @@
             });
 
             return nomesLista.map(nome => {
-                const nomeChave = nome.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                const nomeChave = nome.nome ? nome.nome : nome;
+                const chaveBusca = String(nomeChave).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
                 return {
-                    nome: nome,
-                    faltas: mapaEnviados.get(nomeChave) || []
+                    nome: nomeChave,
+                    faltas: mapaEnviados.get(chaveBusca) || []
                 };
             });
         }
