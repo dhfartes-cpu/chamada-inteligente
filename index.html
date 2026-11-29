@@ -652,8 +652,11 @@
                     return;
                 }
 
-                // LÓGICA DEFINITIVA POR TURMA (O ÚLTIMO ENVIO DE CADA TURMA SOBRESCREVE QUALQUER ANTERIOR)
-                const mapTurmaUltimaChamada = {};
+                // ==========================================
+                // LÓGICA BLINDADA DE LOTE RECENTE POR TURMA
+                // ==========================================
+                // Passo 1: Encontra o maior timestamp exato registrado para CADA TURMA
+                const maiorTimestampPorTurma = {};
 
                 cacheDadosGlobais.forEach(item => {
                     const turma = String(item.turma || '').trim();
@@ -661,48 +664,56 @@
 
                     const ts = Number(item.timestamp || 0);
 
-                    // Se esta chamada é mais recente ou igual para esta turma, atualiza a referência do lote
-                    if (!mapTurmaUltimaChamada[turma] || ts >= mapTurmaUltimaChamada[turma].timestamp) {
-                        
-                        // Captura rígida do horário congelado no envio do app (sem rodar ao vivo)
-                        let horaExata = item.horario;
-                        if (!horaExata && item.data && item.data.includes(' ')) {
-                            horaExata = item.data.split(' ')[1];
-                        }
-                        if (!horaExata) {
-                            const d = ts > 0 ? new Date(ts) : new Date();
-                            horaExata = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                        }
-                        const dataExata = item.data ? item.data.split(' ')[0] : new Date().toLocaleDateString('pt-BR');
-
-                        mapTurmaUltimaChamada[turma] = {
-                            turma: turma,
-                            professor: item.professor || 'Professor(a)',
-                            disciplina: item.disciplina || 'Geral',
-                            periodo: item.periodo || '2 Períodos',
-                            data: dataExata,
-                            horario: horaExata, // Horário travado no envio
-                            timestamp: ts,
-                            registrosAlunos: []
-                        };
+                    if (!maiorTimestampPorTurma[turma] || ts > maiorTimestampPorTurma[turma]) {
+                        maiorTimestampPorTurma[turma] = ts;
                     }
                 });
 
-                // Associa todos os registros de alunos que pertencem exatamente ao carimbo de tempo mais recente de cada turma
+                // Passo 2: Mapeia apenas os blocos que correspondem ao MAIOR timestamp de cada turma
+                const mapTurmaUltimaChamada = {};
+
                 cacheDadosGlobais.forEach(item => {
                     const turma = String(item.turma || '').trim();
-                    const alvo = mapTurmaUltimaChamada[turma];
                     const ts = Number(item.timestamp || 0);
 
-                    if (alvo && ts === alvo.timestamp) {
-                        alvo.registrosAlunos.push(item);
+                    // Se o registro pertence ao exato maior timestamp daquela turma, ele é o lote atual!
+                    if (turma && ts === maiorTimestampPorTurma[turma]) {
+                        
+                        if (!mapTurmaUltimaChamada[turma]) {
+                            // Trava o horário fixo exato do envio original
+                            let horaExata = '';
+                            if (item.timestamp) {
+                                const dOriginal = new Date(Number(item.timestamp));
+                                horaExata = dOriginal.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                            } else if (item.horario && item.horario.includes(':')) {
+                                horaExata = item.horario;
+                            } else {
+                                const d = new Date();
+                                horaExata = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                            }
+
+                            const dataExata = item.data ? item.data.split(' ')[0] : new Date().toLocaleDateString('pt-BR');
+
+                            mapTurmaUltimaChamada[turma] = {
+                                turma: turma,
+                                professor: item.professor || 'Professor(a)',
+                                disciplina: item.disciplina || 'Geral',
+                                periodo: item.periodo || '2 Períodos',
+                                data: dataExata,
+                                horario: horaExata, // Horário travado e congelado para a supervisão
+                                timestamp: ts,
+                                registrosAlunos: []
+                            };
+                        }
+
+                        // Adiciona o aluno ao lote daquela turma
+                        mapTurmaUltimaChamada[turma].registrosAlunos.push(item);
                     }
                 });
 
                 containerAulas.innerHTML = '';
                 let indiceCor = 0;
 
-                // Ordena as turmas fixas da escola para exibição consistente
                 const turmasAtivasKeys = Object.keys(mapTurmaUltimaChamada).sort();
 
                 turmasAtivasKeys.forEach(turmaKey => {
@@ -944,7 +955,7 @@
                 const tds = tr.querySelectorAll('td');
                 tds.forEach(td => {
                     td.style.color = '#0f172a';
-                    tds.style.borderBottom = '1px solid #cbd5e1';
+                    td.style.borderBottom = '1px solid #cbd5e1';
                 });
             });
 
