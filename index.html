@@ -626,36 +626,47 @@
                     return;
                 }
 
+                // REGRA CORRIGIDA: Mantém estritamente APENAS O CARD MAIS RECENTE POR TURMA (Substituição imediata)
                 const ultimaChamadaPorTurma = {};
                 
                 cacheDadosGlobais.forEach(aluno => {
                     const turma = String(aluno.turma || 'Geral').trim();
                     const disciplinaAtual = String(aluno.disciplina || 'Artes').trim();
-                    const chaveTurmaDisc = `${turma}_${disciplinaAtual}`;
+                    const timestampRegistro = Number(aluno.timestamp || 0);
 
-                    if (!ultimaChamadaPorTurma[chaveTurmaDisc]) {
-                        ultimaChamadaPorTurma[chaveTurmaDisc] = {
+                    // Se ainda não tem registro para essa turma, ou se o registro atual for mais novo que o anterior guardado, substitui
+                    if (!ultimaChamadaPorTurma[turma] || timestampRegistro >= ultimaChamadaPorTurma[turma].timestampMax) {
+                        
+                        // Captura rigorosamente o horário fixo do envio do app sem atualizar com o relógio atual
+                        const horarioFixo = aluno.horario || (aluno.data && aluno.data.includes(' ') ? aluno.data.split(' ')[1] : 'Registrado');
+                        const dataFixa = aluno.data ? aluno.data.split(' ')[0] : new Date().toLocaleDateString('pt-BR');
+
+                        ultimaChamadaPorTurma[turma] = {
                             turma: turma,
                             disciplina: disciplinaAtual,
                             professor: aluno.professor || 'Douglas H. França',
                             periodo: aluno.periodo || '2 Períodos',
-                            data: aluno.data ? aluno.data.split(' ')[0] : new Date().toLocaleDateString('pt-BR'),
-                            horario: aluno.horario || (aluno.data && aluno.data.includes(' ') ? aluno.data.split(' ')[1] : new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})),
+                            data: dataFixa,
+                            horario: horarioFixo,
+                            timestampMax: timestampRegistro,
                             alunosMap: new Map()
                         };
                     }
-                    
-                    const nomeAluno = String(aluno.nome || '').trim();
-                    if (nomeAluno) {
-                        ultimaChamadaPorTurma[chaveTurmaDisc].alunosMap.set(nomeAluno, aluno);
+
+                    // Preenche o mapa de alunos apenas para a última chamada daquela turma
+                    if (ultimaChamadaPorTurma[turma].disciplina === disciplinaAtual) {
+                        const nomeAluno = String(aluno.nome || '').trim();
+                        if (nomeAluno) {
+                            ultimaChamadaPorTurma[turma].alunosMap.set(nomeAluno, aluno);
+                        }
                     }
                 });
 
                 containerAulas.innerHTML = '';
                 let indiceCor = 0;
 
-                Object.keys(ultimaChamadaPorTurma).forEach(chave => {
-                    const bloco = ultimaChamadaPorTurma[chave];
+                Object.keys(ultimaChamadaPorTurma).forEach(turmaKey => {
+                    const bloco = ultimaChamadaPorTurma[turmaKey];
                     const corAtual = coresNeon[indiceCor % coresNeon.length];
                     indiceCor++;
 
@@ -877,7 +888,6 @@
             const modalEl = document.querySelector('.modal-conteudo');
             const blocoControles = document.getElementById('blocoControlesModal');
             const botaoFechar = modalEl.querySelector('.btn-fechar-modal');
-            const subTituloModal = document.getElementById('subTituloBoletimModal');
 
             blocoControles.style.display = 'none';
             botaoFechar.style.display = 'none';
