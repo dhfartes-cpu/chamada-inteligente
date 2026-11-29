@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Controle Presença Inteligente - E.E.E.B. Luiz de Camões</title>
-    <!-- Biblioteca Chart.js para gráficos de pizza -->
+    <!-- Bibliotecas Chart.js e html2pdf -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Biblioteca html2pdf para exportar relatórios em PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -13,12 +12,86 @@
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background: #090d16;
             color: #f1f5f9;
-            padding: 20px 30px;
             height: 100vh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            position: relative;
         }
+
+        /* Fundo Estilizado em Segundo Plano (Efeito Educacional/Tecnológico) */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(34, 197, 94, 0.06) 0%, transparent 40%),
+                linear-gradient(rgba(9, 13, 22, 0.88), rgba(9, 13, 22, 0.92)),
+                url('https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+        }
+
+        /* Tela de Login Inicial */
+        #tela-login {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(9, 13, 22, 0.94);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(8px);
+        }
+        .box-login {
+            background: linear-gradient(135deg, #0f172a, #131c31);
+            border: 2px solid rgba(56, 189, 248, 0.5);
+            border-radius: 20px;
+            padding: 35px 30px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(56, 189, 248, 0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .box-login h2 { color: #fff; font-size: 22px; font-weight: 800; }
+        .box-login p { color: #94a3b8; font-size: 13px; }
+        .box-login input {
+            background: #090d16;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 10px;
+            padding: 12px 15px;
+            color: #fff;
+            font-size: 14px;
+            text-align: center;
+            outline: none;
+        }
+        .box-login input:focus { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.3); }
+        .box-login button {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .box-login button:hover { opacity: 0.9; box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); }
+        .erro-login { color: #f87171; font-size: 12px; display: none; }
+
+        /* Estrutura Principal do Painel (Oculta até o login) */
+        #app-principal {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            padding: 20px 30px;
+        }
+
         header {
             background: linear-gradient(135deg, #0f172a, #131c31);
             border: 2px solid rgba(56, 189, 248, 0.4);
@@ -79,19 +152,19 @@
             background: rgba(56, 189, 248, 0.2); color: #38bdf8;
             border-color: rgba(56, 189, 248, 0.6); box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
         }
-        .btn-reset {
+        .btn-sair {
             background: rgba(239, 68, 68, 0.15); color: #f87171;
             border: 1px solid rgba(239, 68, 68, 0.4); padding: 8px 14px;
             border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-reset:hover { background: rgba(239, 68, 68, 0.3); box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+        .btn-sair:hover { background: rgba(239, 68, 68, 0.3); }
 
         .painel-container {
-            background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.3);
+            background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.3);
             border-radius: 16px; padding: 20px; margin-top: 10px; flex-grow: 1;
             display: flex; flex-direction: column; box-shadow: 0 4px 30px rgba(0,0,0,0.5);
-            overflow: hidden; position: relative;
+            overflow: hidden; position: relative; backdrop-filter: blur(5px);
         }
         
         .conteudo-aba { display: none; height: 100%; flex-direction: column; overflow: hidden; }
@@ -105,7 +178,7 @@
         #container-aulas::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 4px; }
         
         .secao-aula {
-            background: rgba(19, 28, 49, 0.7); border-radius: 14px; padding: 18px 22px;
+            background: rgba(19, 28, 49, 0.85); border-radius: 14px; padding: 18px 22px;
             border-left: 6px solid var(--cor-neon, #38bdf8);
             border: 1px solid rgba(56, 189, 248, 0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
@@ -158,7 +231,7 @@
 
         /* Filtros e Relatórios */
         .filtro-historico {
-            display: flex; gap: 15px; margin-bottom: 15px; align-items: center; background: rgba(19, 28, 49, 0.7);
+            display: flex; gap: 15px; margin-bottom: 15px; align-items: center; background: rgba(19, 28, 49, 0.85);
             padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.2); flex-shrink: 0; justify-content: space-between;
         }
         .filtro-historico select {
@@ -207,78 +280,97 @@
         }
 
         footer {
-            margin-top: 10px; text-align: center; font-size: 12px; color: #64748b;
+            margin-top: 10px; text-align: center; font-size: 12px; color: #94a3b8;
             flex-shrink: 0; letter-spacing: 0.5px; font-weight: 500;
         }
     </style>
 </head>
 <body>
-    <header>
-        <div class="bloco-professores">
-            <p>Prof: <strong>Douglas H. França</strong></p>
-            <p>Profª: <strong>Mariana M. Otaki</strong></p>
-        </div>
-        <div class="escola-centro">
-            <h1>E.E.E.B. Luiz de Camões</h1>
-            <h3>Painel de Chamada Inteligente</h3>
-        </div>
-        <div class="bloco-eletiva">
-            <strong>Eletiva Turma 91: PresenSys FCID</strong>
-            <div class="lista-alunos-topo" id="lista-alunos-participantes">
-                Alunos: [ Carregando lista... ]
-            </div>
-        </div>
-    </header>
 
-    <div class="barra-abas">
-        <div class="grupo-botoes-abas">
-            <button class="btn-aba ativo" onclick="mudarAba('tempo-real')">⚡ Painel em Tempo Real (Turmas Ativas)</button>
-            <button class="btn-aba" onclick="mudarAba('historico')">📊 Relatórios, Histórico & Frequência</button>
+    <!-- TELA DE LOGIN INICIAL -->
+    <div id="tela-login">
+        <div class="box-login">
+            <h2>E.E.E.B. Luiz de Camões</h2>
+            <p>Painel de Chamada Inteligente</p>
+            <input type="password" id="senhaAdmin" placeholder="Digite a senha (chamada2026)" onkeypress="if(event.key === 'Enter') fazerLogin()">
+            <button onclick="fazerLogin()">Acessar Painel</button>
+            <div id="erroLogin" class="erro-login">Senha incorreta. Tente novamente.</div>
         </div>
-        <button class="btn-reset" onclick="resetarPainel()">🔄 Resetar Painel</button>
     </div>
 
-    <div class="painel-container">
-        <!-- ABA 1: TEMPO REAL (Mostra apenas a ÚLTIMA chamada ativa de cada turma) -->
-        <div id="aba-tempo-real" class="conteudo-aba ativo">
-            <div id="container-aulas">
-                <p style="color: #64748b; text-align: center; margin-top: 60px; font-size: 15px;">Aguardando chamadas ativas das turmas...</p>
+    <!-- APLICAÇÃO PRINCIPAL -->
+    <div id="app-principal">
+        <header>
+            <div class="bloco-professores">
+                <p>Prof: <strong>Douglas H. França</strong></p>
+                <p>Profª: <strong>Mariana M. Otaki</strong></p>
+            </div>
+            <div class="escola-centro">
+                <h1>E.E.E.B. Luiz de Camões</h1>
+                <h3>Painel de Chamada Inteligente</h3>
+            </div>
+            <div class="bloco-eletiva">
+                <strong>Eletiva Turma 91: PresenSys FCID</strong>
+                <div class="lista-alunos-topo" id="lista-alunos-participantes">
+                    Alunos: [ Carregando lista... ]
+                </div>
+            </div>
+        </header>
+
+        <div class="barra-abas">
+            <div class="grupo-botoes-abas">
+                <button class="btn-aba ativo" onclick="mudarAba('tempo-real')">⚡ Painel em Tempo Real (Turmas Ativas)</button>
+                <button class="btn-aba" onclick="mudarAba('historico')">📊 Relatórios, Histórico & Frequência</button>
+            </div>
+            <button class="btn-sair" onclick="sairPainel()">🔒 Sair / Bloquear</button>
+        </div>
+
+        <div class="painel-container">
+            <!-- ABA 1: TEMPO REAL (Mostra a última chamada ativa de cada turma) -->
+            <div id="aba-tempo-real" class="conteudo-aba ativo">
+                <div id="container-aulas">
+                    <p style="color: #94a3b8; text-align: center; margin-top: 60px; font-size: 15px;">Aguardando chamadas ativas das turmas...</p>
+                </div>
+            </div>
+
+            <!-- ABA 2: HISTÓRICO E RELATÓRIOS -->
+            <div id="aba-historico" class="conteudo-aba">
+                <div class="filtro-historico">
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <label style="color: #fff; font-weight: bold;">Selecione a Turma:</label>
+                        <select id="selectTurmaHistorico" onchange="renderizarRelatorio()">
+                            <option value="61">Turma 61</option>
+                            <option value="71">Turma 71</option>
+                            <option value="81">Turma 81</option>
+                            <option value="91" selected>Turma 91</option>
+                            <option value="101">Turma 101</option>
+                            <option value="201">Turma 201</option>
+                            <option value="301">Turma 301</option>
+                        </select>
+                    </div>
+                    <button class="btn-acao-relatorio" onclick="baixarRelatorioPDF()">📥 Baixar Relatório em PDF</button>
+                </div>
+                <div class="tabela-wrapper" id="areaImpressaoPDF">
+                    <table class="relatorio">
+                        <thead>
+                            <tr>
+                                <th>Aluno(a) (Clique para ver gráfico de faltas)</th>
+                                <th>Aulas Registradas</th>
+                                <th>Faltas Totais</th>
+                                <th>Frequência Geral (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-relatorio-corpo">
+                            <tr><td colspan="4" style="text-align: center; color: #94a3b8;">Carregando dados históricos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
-        <!-- ABA 2: HISTÓRICO E RELATÓRIOS -->
-        <div id="aba-historico" class="conteudo-aba">
-            <div class="filtro-historico">
-                <div style="display: flex; gap: 15px; align-items: center;">
-                    <label style="color: #fff; font-weight: bold;">Selecione a Turma:</label>
-                    <select id="selectTurmaHistorico" onchange="renderizarRelatorio()">
-                        <option value="61">Turma 61</option>
-                        <option value="71">Turma 71</option>
-                        <option value="81">Turma 81</option>
-                        <option value="91" selected>Turma 91</option>
-                        <option value="101">Turma 101</option>
-                        <option value="201">Turma 201</option>
-                        <option value="301">Turma 301</option>
-                    </select>
-                </div>
-                <button class="btn-acao-relatorio" onclick="baixarRelatorioPDF()">📥 Baixar Relatório em PDF</button>
-            </div>
-            <div class="tabela-wrapper" id="areaImpressaoPDF">
-                <table class="relatorio">
-                    <thead>
-                        <tr>
-                            <th>Aluno(a) (Clique para ver gráfico de faltas)</th>
-                            <th>Aulas Registradas</th>
-                            <th>Faltas Totais</th>
-                            <th>Frequência Geral (%)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabela-relatorio-corpo">
-                        <tr><td colspan="4" style="text-align: center; color: #64748b;">Carregando dados históricos...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <footer>
+            Governo do Estado do Rio Grande do Sul — SEDUC / 28ª CRE
+        </footer>
     </div>
 
     <!-- MODAL DE DETALHES E GRÁFICO DE PIZZA DO ALUNO -->
@@ -292,15 +384,9 @@
             <div class="container-grafico-pizza">
                 <canvas id="graficoPizzaAluno"></canvas>
             </div>
-            <div id="modalTextoDetalhes" style="font-size: 13px; color: #cbd5e1; margin-top: 10px;">
-                <!-- Resumo em texto -->
-            </div>
+            <div id="modalTextoDetalhes" style="font-size: 13px; color: #cbd5e1; margin-top: 10px;"></div>
         </div>
     </div>
-
-    <footer>
-        Governo do Estado do Rio Grande do Sul — SEDUC / 28ª CRE
-    </footer>
 
     <script>
         const turmasOficiais = {
@@ -317,6 +403,27 @@
         const coresNeon = ['#38bdf8', '#4ade80', '#facc15', '#f472b6', '#a78bfa', '#38ef7d'];
         let cacheDadosGlobais = [];
         let meuGraficoPizza = null;
+        let intervaloSync = null;
+
+        function fazerLogin() {
+            const senha = document.getElementById('senhaAdmin').value;
+            if (senha === 'chamada2026') {
+                document.getElementById('tela-login').style.display = 'none';
+                document.getElementById('app-principal').style.display = 'flex';
+                sincronizarPresencas();
+                intervaloSync = setInterval(sincronizarPresencas, 3000);
+            } else {
+                document.getElementById('erroLogin').style.display = 'block';
+            }
+        }
+
+        function sairPainel() {
+            clearInterval(intervaloSync);
+            document.getElementById('senhaAdmin').value = '';
+            document.getElementById('erroLogin').style.display = 'none';
+            document.getElementById('app-principal').style.display = 'none';
+            document.getElementById('tela-login').style.display = 'flex';
+        }
 
         function mudarAba(abaId) {
             document.querySelectorAll('.btn-aba').forEach(btn => btn.classList.remove('ativo'));
@@ -368,13 +475,6 @@
             return `avatars/${nomeNorm.replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_')}.png`;
         }
 
-        async function resetarPainel() {
-            if (confirm("Deseja realmente resetar o painel e apagar todas as chamadas atuais?")) {
-                await fetch('/api/presenca', { method: 'DELETE' });
-                sincronizarPresencas();
-            }
-        }
-
         async function sincronizarPresencas() {
             try {
                 const resposta = await fetch('/api/presenca');
@@ -384,16 +484,13 @@
                 const containerAulas = document.getElementById('container-aulas');
 
                 if (!cacheDadosGlobais || cacheDadosGlobais.length === 0) {
-                    containerAulas.innerHTML = '<p style="color: #64748b; text-align: center; margin-top: 60px; font-size: 15px;">Nenhuma chamada ativa no momento.</p>';
+                    containerAulas.innerHTML = '<p style="color: #94a3b8; text-align: center; margin-top: 60px; font-size: 15px;">Nenhuma chamada ativa no momento.</p>';
                     return;
                 }
 
-                // REGRA DE SUBSTITUIÇÃO: Mapeia apenas a ÚLTIMA chamada enviada por cada TURMA
                 const ultimaChamadaPorTurma = {};
                 cacheDadosGlobais.forEach(aluno => {
                     const turma = String(aluno.turma || 'Geral').trim();
-                    // Como o banco retorna ordenado do mais recente para o antigo (LIMIT 100 DESC), 
-                    // o primeiro que gravarmos na chave será a chamada mais recente daquela turma.
                     if (!ultimaChamadaPorTurma[turma]) {
                         ultimaChamadaPorTurma[turma] = {
                             turma: turma,
@@ -405,7 +502,6 @@
                             alunosMap: new Map()
                         };
                     }
-                    
                     const nomeAluno = aluno.nome || '';
                     if (nomeAluno) {
                         ultimaChamadaPorTurma[turma].alunosMap.set(nomeAluno, aluno);
@@ -431,7 +527,6 @@
                     let totalPresentes = 0;
                     let totalFaltas = 0;
 
-                    // Pega a lista oficial de alunos da turma para garantir que exibe todos organizados
                     const listaOficial = turmasOficiais[bloco.turma] || Array.from(bloco.alunosMap.keys());
 
                     listaOficial.forEach(nomeAluno => {
@@ -554,7 +649,6 @@
 
             document.getElementById('modalAluno').style.display = 'flex';
 
-            // Destrói gráfico anterior se existir para evitar sobreposição
             if (meuGraficoPizza) {
                 meuGraficoPizza.destroy();
             }
@@ -606,9 +700,6 @@
             };
             html2pdf().from(elemento).set(opt).save();
         }
-
-        setInterval(sincronizarPresencas, 3000);
-        sincronizarPresencas();
     </script>
 </body>
 </html>
