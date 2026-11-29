@@ -581,7 +581,16 @@
             try {
                 const resposta = await fetch('/api/presenca');
                 let dados = await resposta.json();
-                cacheDadosGlobais = dados || [];
+                
+                // UPSERT LÓGICO: Agrupa por chave única (Turma + Disciplina + Data) para atualizar em vez de duplicar
+                const mapaUnico = new Map();
+                if (Array.isArray(dados)) {
+                    dados.forEach(item => {
+                        const chave = `${String(item.turma || '').trim()}_${String(item.disciplina || '').trim()}_${String(item.data || '').trim()}_${String(item.nome || '').trim()}`;
+                        mapaUnico.set(chave, item);
+                    });
+                }
+                cacheDadosGlobais = Array.from(mapaUnico.values());
                 
                 const containerAulas = document.getElementById('container-aulas');
 
@@ -713,7 +722,7 @@
                     }
                     estatisticas[nomeOficial].disciplinasFaltas[disc].total++;
 
-                    // CORREÇÃO CRUCIAL APLICADA: Soma o número exato de períodos faltados na aula (ex: 2 períodos = +2 faltas)
+                    // SOMA EXATA DOS PERÍODOS DE FALTAS (reg.faltas.length)
                     if (reg.faltas && reg.faltas.length > 0) {
                         const qtdFaltasNestaAula = reg.faltas.length;
                         estatisticas[nomeOficial].faltasTotal += qtdFaltasNestaAula;
@@ -783,7 +792,7 @@
                 let htmlResumo = '<p style="color: #0284c7; font-weight: bold; margin-top: 5px;">Resumo por Disciplina:</p>';
                 disciplinasChaves.forEach(disc => {
                     const info = disciplinasObj[disc];
-                    const aulasTotalPeriodos = info.total * 2; // Considerando 2 períodos por aula
+                    const aulasTotalPeriodos = info.total * 2;
                     const pres = Math.max(0, aulasTotalPeriodos - info.faltas);
                     htmlResumo += `<div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px; display: flex; justify-content: space-between; font-size: 12px; color: #1e293b; border: 1px solid #cbd5e1;">
                         <span><strong>${disc}</strong> (${info.total} chamadas)</span>
