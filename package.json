@@ -1,1 +1,10 @@
-
+{
+  "name": "chamada-inteligente",
+  "version": "1.0.0",
+  "description": "Sistema de Chamada Inteligente com Neon PostgreSQL",
+  "main": "index.html",
+  "dependencies": {
+    "@neondatabase/serverless": "^0.9.0",
+    "pg": "^8.11.3"
+  }
+}
